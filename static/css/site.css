@@ -923,4 +923,8 @@ a.fact:hover { background: var(--surface-2); color: var(--text); }
 .event-kicker .t-badge--abgesagt { display: inline-flex; }
 .is-cancelled .event-flyer img { filter: grayscale(1) brightness(.55); }
 .archive-row .chip--abgesagt { margin-left: 8px; padding: 2px 8px; font-size: 11px; vertical-align: middle; }
+/* Archiv/„Zuletzt im Calavera“: abgesagte Abende leicht ausgegraut – Etikett bleibt kräftig rot */
+.archive-row.is-cancelled { background: var(--surface-1); }
+.archive-row.is-cancelled .ar-date, .archive-row.is-cancelled .ar-by { opacity: .55; }
+.archive-row.is-cancelled .ar-title { color: var(--text-3); }
 .is-cancelled .event-flyer { position: relative; }

@@ -1855,6 +1855,10 @@ def build(out: Path, now: datetime | None, strict: bool) -> int:
             make_social_images(ev, out)   # nur für kommende Veranstaltungen – spart Zeit beim Build
     upcoming = [e for e in events if not e.is_past]
     past = sorted((e for e in events if e.is_past), key=lambda e: e.start, reverse=True)
+    # Zählungen/Statistik ohne Abgesagtes (die Termine selbst bleiben in Programm und Archiv sichtbar)
+    n_kommend = sum(1 for e in upcoming if not e.cancelled)
+    n_vorbei = sum(1 for e in past if not e.cancelled)
+    n_abgesagt = sum(1 for e in events if e.cancelled)
 
     def asset(rel: str) -> str:
         p = ROOT / "static" / rel
@@ -1969,7 +1973,7 @@ def build(out: Path, now: datetime | None, strict: bool) -> int:
     uebernahme_h = float(site_cfg.get("startseite_uebernahme_stunden", 6) or 6)
     render("index.html", "/", page_path="/", events=upcoming[:home_max],
            fx_css=fx_css_for([fx for ev in upcoming[:home_max][:fx_n] + uebernahme for fx in ev.effekte]),
-           more=max(0, len(upcoming) - home_max), cols=cols, span=months_span(upcoming[:home_max]),
+           more=max(0, len(upcoming) - home_max), alle=n_kommend, cols=cols, span=months_span(upcoming[:home_max]),
            uebernahme=uebernahme, uebernahme_h=uebernahme_h, club_ld=club_json_ld(cfg, upcoming))
     render("programm.html", "/programm/", page_path="/programm/", events=upcoming, cols=cols, fx_css=fx_list(upcoming),
            span=months_span(upcoming), has_archive=bool(past), club_ld=club_json_ld(cfg, upcoming, max_events=50))
@@ -2053,7 +2057,7 @@ def build(out: Path, now: datetime | None, strict: bool) -> int:
     (out / "llms.txt").write_text(llms_txt(cfg, upcoming, pages, env.globals["kalender_url"], landings,
                                               (advent, advent_offen) if advent else None), encoding="utf-8")
     (out / "build.json").write_text(json.dumps({
-        "built_at": now.isoformat(), "upcoming": len(upcoming), "past": len(past), "pages": len(pages),
+        "built_at": now.isoformat(), "upcoming": n_kommend, "past": n_vorbei, "cancelled": n_abgesagt, "pages": len(pages),
         "landingpages": len(landings), "adventskalender": bool(advent)
     }, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -2061,7 +2065,8 @@ def build(out: Path, now: datetime | None, strict: bool) -> int:
     if _cache_zahlen["cache"] or _cache_zahlen["neu"]:
         print(f"  Bilder: {_cache_zahlen['neu']} neu berechnet, {_cache_zahlen['cache']} aus dem Cache"
               + ("" if bild_cache_an else " (Cache aus)"))
-    print(f"  ✓ {len(upcoming)} kommende, {len(past)} vergangene Veranstaltungen, {len(pages)} feste Seiten, "
+    print(f"  ✓ {n_kommend} kommende, {n_vorbei} vergangene Veranstaltungen"
+          + (f" (+ {n_abgesagt} abgesagt)" if n_abgesagt else "") + f", {len(pages)} feste Seiten, "
           f"{len(landings)} Landingpage(s)"
           + (f", Adventskalender ({len(advent_offen)} Türen offen)" if advent else "") + f" → {out}")
     if problems:

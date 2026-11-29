@@ -63,9 +63,9 @@
   <h2 class="h-section h-section--sm" id="zuletzt-titel">Zuletzt im Calavera</h2>
   <ol class="archive-list">
     {% for ev in past_events %}
-    <li><a class="archive-row" href="{{ ev.url }}">
+    <li><a class="archive-row{% if ev.cancelled %} is-cancelled{% endif %}" href="{{ ev.url }}">
       <span class="ar-date">{{ ev.start|ddmmyyyy }}<span class="muted"> {{ ev.start|wd }}</span></span>
-      <span class="ar-title">{{ ev.title }}</span>
+      <span class="ar-title">{{ ev.title }}{% if ev.cancelled %} <span class="chip chip--abgesagt">Abgesagt</span>{% endif %}</span>
       <span class="ar-by muted">{{ ev.byline }}</span>
     </a></li>
     {% endfor %}

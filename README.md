@@ -106,7 +106,9 @@ Die Veranstaltung bleibt sichtbar – man soll sehen, dass der Termin da war, ab
   Stream-Karte; Seitentitel „Abgesagt: …“. Unter „Weitere Termine“ anderer Seiten taucht sie nicht mehr auf.
 - **Google & Co.:** `eventStatus: EventCancelled` (JSON-LD), in `llms.txt` mit „ABGESAGT“.
 - **Kalender** (`kalender.ics`, Abo): `STATUS:CANCELLED`, Titel „Abgesagt: …“ – Handys zeigen ihn als abgesagt.
-- **Archiv:** mit Chip „Abgesagt“. **/intern/:** Warnung „nicht bewerben“.
+- **Archiv** und „Zuletzt im Calavera“ (Landingpages): bleibt drin, leicht ausgegraut, mit Chip „Abgesagt“; die
+  Veranstaltungsseite bleibt (mit Grund, `EventCancelled`). **/intern/:** Warnung „nicht bewerben“.
+- **Zählungen** (Build-Ausgabe, `build.json`, „Alle Termine (N)“ auf der Startseite) rechnen Abgesagtes nicht mit.
 - **Scripts:** `media.py` (Wochenbild), `presse.py` und `reels.py` lassen abgesagte Termine weg;
   `rausgegangen.py` meldet den Termin dort als abgesagt (`state: canceled`) und legt Abgesagtes nicht neu an.
 - IndexNow meldet die geänderten Seiten beim nächsten Deploy von selbst.
