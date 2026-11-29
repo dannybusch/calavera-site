@@ -850,6 +850,11 @@ RAUSGEGANGEN_API_KEY=… python rausgegangen.py status   # was steht dort, was f
   kinder-und-familien, konzerte-und-musik, markt, party, shows-und-performances, sport, theater).
 - **Gelöscht/umbenannt:** wird dort nicht automatisch gelöscht – `status` listet solche Events, dann in der Zentrale entfernen.
 
+**Geänderter Flyer:** Bilder gehen sonst nur beim Anlegen mit. Für ein einzelnes Event auf GitHub
+Actions → „rausgegangen: Bild neu senden“ → Teil des Dateinamens eingeben (läuft `rausgegangen.py <name> --bilder --senden`,
+gleiches Secret `RAUSGEGANGEN_API_KEY`). Vorher deployen, damit das neue Bild online ist. Passt der Name auf mehrere
+Events (z. B. „honeycafe“), gehen alle passenden neu raus.
+
 Abgesagte Veranstaltungen (`cancelled: true`) werden als Termin mit `state: "cancelled"` gemeldet. Der Wert ist
 nicht aus der API-Doku belegt (bekannt ist nur `takes_place`); lehnt die API ihn ab, steht im Log ein Fehler für
 diesen Termin – dann den richtigen Wert per Umgebungsvariable `RAUSGEGANGEN_STATE_ABGESAGT` setzen oder den

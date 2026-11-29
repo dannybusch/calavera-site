@@ -1,0 +1,64 @@
+# ------------------------------------------------------------------
+#  Calavera Bremen – Bild einer Veranstaltung bei rausgegangen.de neu übertragen
+#
+#  Für einen geänderten Flyer: rausgegangen.py schickt Bilder sonst nur beim Anlegen eines Events.
+#  Von Hand: Actions → "rausgegangen: Bild neu senden" → "Run workflow" → Teil des Dateinamens eingeben
+#  (z. B. "untergrund" oder "2026-11-29-honeycafe"). Läuft dann:
+#      python rausgegangen.py <eingabe> --bilder --senden
+#  Vorher deployen – das neue Bild muss schon auf www.calavera.club liegen.
+#  Nutzt dasselbe Secret RAUSGEGANGEN_API_KEY wie der Workflow "rausgegangen" (Umgebung calavera-site.env).
+# ------------------------------------------------------------------
+
+name: "rausgegangen: Bild neu senden"
+
+on:
+  workflow_dispatch:
+    inputs:
+      event:
+        description: "Teil des Dateinamens der Veranstaltung (z. B. untergrund)"
+        type: string
+        required: true
+      probelauf:
+        description: "nur anzeigen, nichts senden"
+        type: boolean
+        default: false
+
+concurrency:
+  group: rausgegangen
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  bild:
+    environment: calavera-site.env
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Projekt holen
+        uses: actions/checkout@v4
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Pakete installieren
+        run: pip install -r requirements.txt
+
+      - name: Bild übertragen
+        env:
+          RAUSGEGANGEN_API_KEY: ${{ secrets.RAUSGEGANGEN_API_KEY }}
+          EVENT: ${{ inputs.event }}
+          PROBELAUF: ${{ inputs.probelauf }}
+        run: |
+          # Eingabe nur als Teil eines Dateinamens zulassen (kein leerer Wert = sonst alle Events)
+          if ! [[ "$EVENT" =~ ^[A-Za-z0-9._-]{3,}$ ]]; then
+            echo "::error::Bitte einen Teil des Dateinamens angeben (mind. 3 Zeichen, nur a–z, 0–9, - _ .)"
+            exit 1
+          fi
+          args=("$EVENT" --bilder)
+          [ "$PROBELAUF" != "true" ] && args+=(--senden)
+          python rausgegangen.py "${args[@]}"
