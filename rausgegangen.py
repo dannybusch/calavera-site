@@ -421,6 +421,9 @@ def main() -> int:
             felder = unterschiede(soll, ist, ohne=() if args.bilder else ("picture", "picture_credits"))
             if "published" in felder and not rcfg.get("veroeffentlichen") and ist.get("published"):
                 felder.remove("published")   # in der Zentrale von Hand veröffentlicht – nicht wieder verstecken
+            # Die API verlangt picture_credits immer zusammen mit picture (sonst HTTP 400) – auch wenn sich nur das Bild ändert
+            if "picture" in felder and "picture_credits" in soll and "picture_credits" not in felder:
+                felder.append("picture_credits")
             aktion = "geändert" if felder else "unverändert"
         sh_soll = show_daten(ev, location or "<location aus config.yml>", (ist or {}).get("id"))
         sh_ist = vorhanden_sh.get(sh_soll["mapping_id"])
