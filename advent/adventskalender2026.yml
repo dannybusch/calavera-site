@@ -53,7 +53,7 @@ tueren:
       apple_music: "https://music.apple.com/de/album/without-you-2024-remaster/1763317264?i=1763317272"
       tidal: "https://tidal.com/track/4879922"
       deezer: "https://www.deezer.com/track/3786102172"
-      
+
   - tag: 2                                   # Mi 02.12.
     song: "Girls And Boys"
     kuenstler: "Blur"
@@ -257,7 +257,7 @@ tueren:
       apple_music: "https://music.apple.com/de/album/cant-take-my-eyes-off-you/316712045?i=316712425"
       tidal: "https://tidal.com/track/58732954"
       deezer: "https://www.deezer.com/track/4272588"
-      
+
   - tag: 17                                  # Do 17.12.
     song: "Possédée"
     kuenstler: "Potochkine"
@@ -318,7 +318,7 @@ tueren:
     erschienen: 1983
     person: "Spinne"
     rolle: "DJ"
-    text: "Aus der Zeit, als »Goth Rock« oder »Wave Punk« noch gängige Begriffe waren."
+    text: ""
     links:
       youtube_music: "https://music.youtube.com/watch?v=t8vNZNajDqA"
       bandcamp: ""
