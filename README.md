@@ -108,7 +108,7 @@ Die Veranstaltung bleibt sichtbar – man soll sehen, dass der Termin da war, ab
 - **Kalender** (`kalender.ics`, Abo): `STATUS:CANCELLED`, Titel „Abgesagt: …“ – Handys zeigen ihn als abgesagt.
 - **Archiv:** mit Chip „Abgesagt“. **/intern/:** Warnung „nicht bewerben“.
 - **Scripts:** `media.py` (Wochenbild), `presse.py` und `reels.py` lassen abgesagte Termine weg;
-  `rausgegangen.py` meldet den Termin dort als abgesagt (`state`, siehe unten) und legt Abgesagtes nicht neu an.
+  `rausgegangen.py` meldet den Termin dort als abgesagt (`state: canceled`) und legt Abgesagtes nicht neu an.
 - IndexNow meldet die geänderten Seiten beim nächsten Deploy von selbst.
 
 ## Highlight und Stream
@@ -855,10 +855,10 @@ Actions → „rausgegangen: Bild neu senden“ → Teil des Dateinamens eingebe
 gleiches Secret `RAUSGEGANGEN_API_KEY`). Vorher deployen, damit das neue Bild online ist. Passt der Name auf mehrere
 Events (z. B. „honeycafe“), gehen alle passenden neu raus.
 
-Abgesagte Veranstaltungen (`cancelled: true`) werden als Termin mit `state: "cancelled"` gemeldet. Der Wert ist
-nicht aus der API-Doku belegt (bekannt ist nur `takes_place`); lehnt die API ihn ab, steht im Log ein Fehler für
-diesen Termin – dann den richtigen Wert per Umgebungsvariable `RAUSGEGANGEN_STATE_ABGESAGT` setzen oder den
-Termin in der Zentrale von Hand absagen.
+Abgesagte Veranstaltungen (`cancelled: true`) werden dort als abgesagter Termin gemeldet (`state: "canceled"`).
+Abgesagtes, das dort noch nicht existiert, wird nicht angelegt.
+
+API-Doku als Abschrift: [`docs/rausgegangen-api.md`](docs/rausgegangen-api.md) (Felder, erlaubte Werte, Endpunkte).
 
 ## Wöchentliche Pressemitteilung (`presse.py`)
 

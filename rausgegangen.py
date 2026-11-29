@@ -17,6 +17,8 @@ was fehlt, und nachgetragen, was sich geändert hat. Doppelt angelegt wird nicht
   --bilder        Bilder auch bei schon angelegten Events neu übertragen (sonst nur beim Anlegen)
   --now "JJJJ-MM-TT HH:MM"   so tun, als wäre jetzt …
 
+API-Doku (Abschrift): docs/rausgegangen-api.md
+
 Zugang: der API-Token kommt NUR aus der Umgebungsvariable RAUSGEGANGEN_API_KEY
 (auf GitHub: Settings → Secrets → Actions → RAUSGEGANGEN_API_KEY). Den Token gibt es über
 zentrale@rausgegangen.de – das "secret" der Doku-Seite ist kein API-Token.
@@ -265,10 +267,9 @@ def event_daten(ev, meta: dict, cfg: dict, rcfg: dict) -> dict:
     return d
 
 
-# Termin-Status bei rausgegangen: abgesagte Veranstaltungen (cancelled: true) als abgesagt melden, nicht löschen.
-# "cancelled" ist der vermutete Wert der API v2 (bekannt ist nur "takes_place") – lehnt die API ihn ab,
-# lässt er sich per Umgebungsvariable RAUSGEGANGEN_STATE_ABGESAGT ersetzen.
-STATE_ABGESAGT = os.environ.get("RAUSGEGANGEN_STATE_ABGESAGT", "cancelled")
+# Termin-Status bei rausgegangen (docs/rausgegangen-api.md → Show.state: takes_place | canceled | sold_out):
+# abgesagte Veranstaltungen (cancelled: true) werden als "canceled" gemeldet, nicht gelöscht.
+STATE_ABGESAGT = "canceled"
 
 
 def show_daten(ev, location: str, rg_event_id: str | None) -> dict:

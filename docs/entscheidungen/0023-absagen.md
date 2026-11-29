@@ -14,8 +14,8 @@ hielten den Termin für normal.
   „Fällt heute aus“ statt Countdown; Veranstaltungsseite mit Absage-Hinweis, ohne Kalender-Knopf und Stream-Karte.
 - Maschinenlesbar: schema.org `EventCancelled`, ICS `STATUS:CANCELLED` (+ `SEQUENCE:1`), `llms.txt` „ABGESAGT“.
 - Nicht mehr bewerben: Wochenbild, Pressemitteilung, Reels, „Weitere Termine“ lassen Abgesagtes weg;
-  rausgegangen bekommt den Status „abgesagt“ (Wert unbelegt, siehe README) statt eines Löschens.
+  rausgegangen bekommt `state: "canceled"` (laut docs/rausgegangen-api.md) statt eines Löschens.
 
 ## Folgen
 - Titel und Tags bleiben sauber; die Absage ist ein Schalter, der überall gleich wirkt.
-- Offen: optionale Insta-Story-Vorlage „Fällt heute aus“ in `reels.py`; richtigen `state`-Wert bei rausgegangen bestätigen.
+- Offen: optionale Insta-Story-Vorlage „Fällt heute aus“ in `reels.py`.

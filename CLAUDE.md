@@ -68,7 +68,7 @@ Alle Scripts: `--help`, und `--now "JJJJ-MM-TT HH:MM"` zum Simulieren. Senden/Ho
 | `reels.py` + `reels/vorlagen/` | Instagram-Reels (HTML-Animation → Playwright → ffmpeg) |
 | `media.py` + `media/vorlagen/` | Wochenbild in 3 Vorlagen: `programmzettel`, `plakatwand`, `wochenstreifen` |
 | `presse.py` | Wochen-Pressemitteilung als Mail (SMTP) an Danny zum Weiterleiten |
-| `rausgegangen.py` | Events per Rausgegangen-API v2 eintragen (Upsert über `mapping_id` `calavera-<slug>`) |
+| `rausgegangen.py` | Events per Rausgegangen-API v2 eintragen (Upsert über `mapping_id` `calavera-<slug>`); API-Doku: `docs/rausgegangen-api.md` |
 | `hochladen.py` | SFTP-Spiegel mit Prüfsummen (`.calavera-pruefsummen.json` auf dem Server); setzt `<lastmod>` in sitemap.xml, Liste geänderter Seiten. Reihenfolge in Stufen (`stufe()`): Bilder/Dateien → Veranstaltungsseiten → Übersicht (zuletzt `/programm/`, `/`) → sitemap/llms/ics; Fehler stoppt vor der nächsten Stufe; Zwischenname `.calavera-neu` + posix-rename (0013) |
 | `indexnow.py` | geänderte Seiten an IndexNow melden (Bing, Yandex, Seznam …); Google liest die Sitemap |
 | `planer.py` + `planer/` | Planungskalender (0021): ein Plugin pro Quelle in `planer/quellen/`, nur Fr/Sa. **Sheet B (Dark-Kalender) nie beschreiben**, in Sheet A nur eigene Spalten + fehlende Fr/Sa-Zeilen |
