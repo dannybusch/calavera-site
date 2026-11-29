@@ -7,7 +7,8 @@ genres: ["EBM", "Darkwave", "Gothic", "Industrial"]
 tags: ["Cancelled"]
 teaser: "- fällt leider aus -"
 reihe: "dark"
-effekte: ["rauschnebel", "twinklestar"]
+cancelled: true
 ---
 Ihr Lieben, wir alle haben uns sehr auf heute gefreut - jedoch müssen wir krankheitsbedingt das Honey Café für heute leider absagen. 
+
 

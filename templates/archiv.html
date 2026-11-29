@@ -22,7 +22,7 @@
     {% endif %}
     <li><a class="archive-row" href="{{ ev.url }}">
       <span class="ar-date">{{ ev.start|ddmm }}<span class="muted"> {{ ev.start|wd }}</span></span>
-      <span class="ar-title">{{ ev.title }}</span>
+      <span class="ar-title">{{ ev.title }}{% if ev.cancelled %} <span class="chip chip--abgesagt">Abgesagt</span>{% endif %}</span>
       <span class="ar-by muted">{{ ev.byline }}</span>
     </a></li>
     {% if loop.last %}</ol>{% endif %}

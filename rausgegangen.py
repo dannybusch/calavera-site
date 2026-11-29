@@ -265,9 +265,15 @@ def event_daten(ev, meta: dict, cfg: dict, rcfg: dict) -> dict:
     return d
 
 
+# Termin-Status bei rausgegangen: abgesagte Veranstaltungen (cancelled: true) als abgesagt melden, nicht löschen.
+# "cancelled" ist der vermutete Wert der API v2 (bekannt ist nur "takes_place") – lehnt die API ihn ab,
+# lässt er sich per Umgebungsvariable RAUSGEGANGEN_STATE_ABGESAGT ersetzen.
+STATE_ABGESAGT = os.environ.get("RAUSGEGANGEN_STATE_ABGESAGT", "cancelled")
+
+
 def show_daten(ev, location: str, rg_event_id: str | None) -> dict:
     d = {"mapping_id": f"{PREFIX}{ev.slug}-1", "start_date": ev.start.isoformat(), "end_date": ev.end.isoformat(),
-         "location": location, "state": "takes_place"}
+         "location": location, "state": STATE_ABGESAGT if ev.cancelled else "takes_place"}
     if rg_event_id:
         d["event"] = rg_event_id
     return d
@@ -406,6 +412,9 @@ def main() -> int:
         soll = event_daten(ev, meta, cfg, rcfg)
         ist = vorhanden_ev.get(soll["mapping_id"])
         kopf = f"  {build.WOCHENTAG[ev.start.weekday()]} {ev.start:%d.%m. %H:%M} {ev.title}  [{soll['category']}]"
+        if ist is None and ev.cancelled and api:   # abgesagt und dort noch nicht vorhanden: nicht erst anlegen
+            info(f"{kopf}  → abgesagt, dort nicht vorhanden – wird nicht angelegt")
+            continue
         if ist is None:
             aktion, felder = "neu", list(soll)
         else:

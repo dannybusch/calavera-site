@@ -114,10 +114,12 @@
   var tkAktiv = null;
   function tkWahl() {
     var n = now();
-    return tkVorlagen.filter(function (t) {
+    var passend = tkVorlagen.filter(function (t) {
       var st = new Date(t.getAttribute("data-start")), en = new Date(t.getAttribute("data-end"));
       return st.getTime() - (parseFloat(t.getAttribute("data-stunden")) || 6) * 36e5 <= n && n < en;
-    })[0] || null;
+    });
+    // Abgesagtes zeigt die Übernahme nur, wenn am selben Abend nichts anderes stattfindet
+    return passend.filter(function (t) { return !t.hasAttribute("data-cancelled"); })[0] || passend[0] || null;
   }
   // Titel nie mitten im Wort umbrechen: passt das längste Wort nicht in die Zeile, wird die Schrift kleiner
   // (bis zur Hälfte). Erst wenn auch das nicht reicht, darf notfalls getrennt werden (CSS-Vorgabe ohne JS).
@@ -151,7 +153,7 @@
     var el = t.content.querySelector(".tile").cloneNode(true);
     heroEl.querySelector(".hero-claim").appendChild(el);
     el.querySelectorAll(".t-title").forEach(wortPassen);
-    tkAktiv = { vorlage: t, el: el, start: new Date(t.getAttribute("data-start")), end: new Date(t.getAttribute("data-end")),
+    tkAktiv = { vorlage: t, el: el, abgesagt: el.hasAttribute("data-cancelled"), grund: el.getAttribute("data-grund") || "", start: new Date(t.getAttribute("data-start")), end: new Date(t.getAttribute("data-end")),
                 lab: el.querySelector("[data-label]"), count: el.querySelector("[data-count]") };
     var d = tkAktiv.count && tkAktiv.count.getAttribute("data-doors");
     tkAktiv.doors = d ? new Date(d) : null;
@@ -160,6 +162,16 @@
     tkZeigen();
     if (!tkAktiv) return;
     var n = now(), a = tkAktiv, live = a.start <= n && n < a.end;
+    if (a.abgesagt) {   // abgesagt: kein Countdown, kein „Läuft gerade“ – nur der Hinweis
+      if (a.lab) a.lab.textContent = "Abgesagt";
+      if (a.count) {
+        var gross = document.createElement("b"), klein = document.createElement("span");
+        gross.textContent = dayKey(a.start) === dayKey(n) ? "Fällt heute aus" : "Fällt aus";
+        klein.textContent = a.grund;
+        a.count.replaceChildren(gross, klein);
+      }
+      return;
+    }
     if (a.lab) a.lab.textContent = live ? "Läuft gerade" : relLabel(a.start, a.end, n) + " · " + fmtTime(a.start);
     if (a.count) {
       a.count.classList.toggle("is-live", live);
@@ -179,6 +191,7 @@
       t.classList.remove("is-next");
       return true;
     });
+    var gross = left.filter(function (t) { return !t.hasAttribute("data-cancelled"); });   // Abgesagtes wird nie groß
     left.forEach(function (t) {     // Stream-Kennzeichen leuchtet, solange der Abend läuft
       var c = t.querySelector(".chip--stream");
       if (c) c.classList.toggle("is-live", new Date(t.getAttribute("data-start")) <= n);
@@ -187,8 +200,12 @@
       /* Übernahme aktiv: kein zweites großes Bild im Programm */
       grid.classList.remove("is-wenig", "wenig-a", "wenig-b");
       left.forEach(function (t) { t.classList.remove("is-first"); });
-    } else if (left.length) {
-      var first = left[0];
+    } else if (left.length && !gross.length) {
+      /* nur noch Abgesagtes übrig: normale Kacheln, keine große */
+      grid.classList.remove("is-wenig", "wenig-a", "wenig-b");
+      left.forEach(function (t) { t.classList.remove("is-first"); });
+    } else if (gross.length) {
+      var first = gross[0];
       /* Wenige Termine (siehe site.css): 2 → Muster A (gleich groß), 3 bis data-leiste-bis → Muster B (Teaser + Leiste) */
       var bis = parseInt(grid.getAttribute("data-leiste-bis"), 10) || 4;
       var modus = left.length === 2 ? "a" : (left.length >= 3 && left.length <= bis ? "b" : "");
@@ -210,7 +227,7 @@
   /* Veranstaltungsseite: vorbei? Weitere Termine aufräumen */
   var ev = document.querySelector(".event[data-end]");
   if (ev && new Date(ev.getAttribute("data-end")) <= now()) {
-    var note = ev.querySelector(".past-note");
+    var note = ev.querySelector(".past-note");   // bei Abgesagtem gibt es stattdessen den festen Absage-Hinweis
     if (note) note.hidden = false;
     document.body.classList.add("is-past");
   }

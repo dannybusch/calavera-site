@@ -9,10 +9,12 @@
 {#   - takeover=true: Fassung für die Startseiten-Übernahme (größeres Bild, Countdown) – steckt in einem
                    <template>, site.js setzt sie an die Stelle des Claims #}
 {#   - first=true:   erster Termin ohne große Fassung (Raster mit wenigen Terminen, Muster A) – behält Etikett + rotes Datum #}
+{#   - is-cancelled: "cancelled: true" in der .md – bleibt sichtbar, aber gekennzeichnet: Etikett/Chip „Abgesagt“,
+                   Stempel auf dem gedämpften Flyer, kein Countdown (Übernahme: „Fällt heute aus“), nie die große Kachel #}
 {% macro tile(ev, is_next=false, fx=true, takeover=false, first=false) %}
 {% set use_fx = fx and ev.effekte %}
 {% set bild = (ev.visual_og or ev.visual_thumb) if takeover else ev.visual_thumb %}
-<article class="tile{% if takeover %} is-takeover{% endif %}{% if is_next %} is-next{% endif %}{% if first %} is-first{% endif %}{% if ev.highlight %} is-highlight{% endif %}{% if use_fx %} {{ ev.fx_classes }}{% endif %}"{% if use_fx %} style="--fx-delay: {{ ev.fx_delay }}"{% endif %} data-start="{{ ev.start|iso }}" data-end="{{ ev.end|iso }}">
+<article class="tile{% if takeover %} is-takeover{% endif %}{% if is_next %} is-next{% endif %}{% if first %} is-first{% endif %}{% if ev.highlight %} is-highlight{% endif %}{% if ev.cancelled %} is-cancelled{% endif %}{% if use_fx %} {{ ev.fx_classes }}{% endif %}"{% if use_fx %} style="--fx-delay: {{ ev.fx_delay }}"{% endif %} data-start="{{ ev.start|iso }}" data-end="{{ ev.end|iso }}"{% if ev.cancelled %} data-cancelled{% if ev.cancel_reason %} data-grund="{{ ev.cancel_reason }}"{% endif %}{% endif %}>
   <a class="tile-link" href="{{ ev.url }}">
     {% if use_fx %}{{ tile_fx(ev) }}{% endif %}
     <span class="t-flags">
@@ -31,16 +33,18 @@
       <span class="t-placeholder" aria-hidden="true"><img src="{{ asset('img/calavera_logo.svg') }}" alt="" loading="lazy"></span>
       {% endif %}
       {% if use_fx %}{{ flyer_fx(ev, bild) }}{% endif %}
+      {% if ev.cancelled %}<span class="t-stempel" aria-hidden="true">Abgesagt</span>{% endif %}
     </span>
     <span class="t-title">{{ ev.title }}</span>
     {% if ev.byline %}<span class="t-by">{{ ev.byline }}</span>{% endif %}
     {% if ev.teaser %}<span class="t-teaser">{{ ev.teaser }}</span>{% endif %}
     <span class="t-tags">
-      {% if ev.stream_url %}<span class="chip chip--stream"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8 8a5.6 5.6 0 0 0 0 8M16 8a5.6 5.6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>{{ ev.stream_label }}</span>{% endif %}
+      {% if ev.cancelled %}<span class="chip chip--abgesagt">Abgesagt</span>{% endif %}
+      {% if ev.stream_url and not ev.cancelled %}<span class="chip chip--stream"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8 8a5.6 5.6 0 0 0 0 8M16 8a5.6 5.6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>{{ ev.stream_label }}</span>{% endif %}
       {% if ev.genres %}<span class="chip chip--genre">{{ ev.genres|join(" · ") }}</span>{% endif %}
       {% for t in ev.tags %}<span class="chip">{{ t }}</span>{% endfor %}
     </span>
-    {% if takeover %}<span class="t-count" data-count{% if ev.doors %} data-doors="{{ ev.doors|iso }}"{% endif %}></span>{% endif %}
+    {% if takeover %}<span class="t-count{% if ev.cancelled %} is-cancelled{% endif %}" data-count{% if ev.doors %} data-doors="{{ ev.doors|iso }}"{% endif %}>{% if ev.cancelled %}<b>Fällt aus</b><span>{{ ev.cancel_reason }}</span>{% endif %}</span>{% endif %}
     <span class="t-more">{% if takeover %}Alle Infos{% else %}Mehr erfahren{% endif %} <span aria-hidden="true">→</span></span>
   </a>
 </article>
@@ -54,7 +58,10 @@
 {% macro program_grid(events, cols) %}
 {% set n = events|length %}
 {% set modus = wenig_modus(n) %}
+{# Große Kachel = erster Termin, der nicht abgesagt ist (eine Absage wird nie groß beworben) #}
+{% set ns = namespace(gross=-1) %}
+{% for ev in events %}{% if ns.gross < 0 and not ev.cancelled %}{% set ns.gross = loop.index0 %}{% endif %}{% endfor %}
 <div class="program-grid cols-{{ cols }}{% if modus %} is-wenig wenig-{{ modus }}{% endif %}" data-n="{{ n }}" data-leiste-bis="{{ leiste_bis }}">
-  {% for ev in events %}{{ tile(ev, loop.first and modus != "a", loop.index <= fx_kacheln, false, loop.first and modus == "a") }}{% endfor %}
+  {% for ev in events %}{{ tile(ev, loop.index0 == ns.gross and modus != "a", loop.index <= fx_kacheln, false, loop.index0 == ns.gross and modus == "a") }}{% endfor %}
 </div>
 {% endmacro %}

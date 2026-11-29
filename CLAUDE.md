@@ -84,7 +84,8 @@ Titel werden nie mitten im Wort getrennt – lieber Schrift verkleinern.
 ## Wie die Teile zusammenhängen
 
 - **Event-Datei:** YAML-Kopf (`title`, `start`, `end`, `djs`, `genres`, `tags`, `art`, `teaser`, `visual`,
-  `effekte`, `eintritt`, `einlass`, `stream`, `highlight`, `reihe`, `fans_of`, `social_title`, `draft`, …;
+  `effekte`, `eintritt`, `einlass`, `stream`, `highlight`, `reihe`, `fans_of`, `social_title`, `draft`,
+  `cancelled` (Absage, siehe 0023), …;
   erklärt in `events/_vorlage.md`) + Markdown-Text. Dateiname = Slug = URL. Flyer gleichnamig daneben.
   Vergangen = Ende erreicht (ohne `end` +6 h). Optional für Scripts: `rausgegangen: false`, `rausgegangen_kategorie`.
 - **Bild-Cache:** alle Pillow-Bilder über `aus_cache()` in `build.py` → `.cache/bilder/` (Prüfsumme aus Quelle,

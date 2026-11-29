@@ -369,6 +369,9 @@ def main() -> int:
     bis = von + timedelta(days=7)
 
     events = [ev for ev in build.load_events(cfg, tz) if von <= ev.start < bis]
+    for ev in [ev for ev in events if ev.cancelled]:   # abgesagt (cancelled: true) – nicht in die Pressemitteilung
+        info(f"  · {ev.start:%d.%m.} {ev.title}: abgesagt – nicht in der Pressemitteilung")
+    events = [ev for ev in events if not ev.cancelled]
     eintraege, hinweise = event_eintraege(events, cfg)
     if not args.ohne_kellerfunk:
         sendungen, h2 = kellerfunk_eintraege(cfg, args, tz, von, bis, now)

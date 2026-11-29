@@ -381,6 +381,9 @@ def main() -> int:
     von = datetime.combine(montag, datetime.min.time(), tzinfo=tz)
     bis = von + timedelta(days=7)
     events = [e for e in build.load_events(cfg, tz) if von <= e.start < bis and (args.alle or e.end > now)]
+    for e in [e for e in events if e.cancelled]:   # abgesagt (cancelled: true) – nicht mehr bewerben
+        info(f"  · {e.start:%d.%m.} {e.title}: abgesagt – nicht im Wochenbild")
+    events = [e for e in events if not e.cancelled]
 
     job = f"woche-{montag.isocalendar()[0]}-kw{montag.isocalendar()[1]:02d}"
     ordner = arbeitsordner(job)

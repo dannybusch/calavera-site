@@ -17,6 +17,7 @@
         <span class="ir-date">{{ ev.start|ddmm }}<span class="muted"> {{ ev.start|wd }}</span></span>
         <span class="ir-title">{{ texts[ev.slug].title }}</span>
         <span class="ir-status">
+          {% if ev.cancelled %}<span class="status status--warn">Abgesagt – nicht bewerben</span>{% endif %}
           {% if ev.facebook %}<span class="status status--done">✓ Facebook</span>{% else %}<span class="status">Facebook offen</span>{% endif %}
           {% if not ev.social_images %}<span class="status status--warn">kein Flyer</span>{% endif %}
           {% if not ev.fans_of %}<span class="status status--warn">keine Musikliste</span>{% endif %}

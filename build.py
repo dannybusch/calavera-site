@@ -438,6 +438,8 @@ class Event:
     auch_auf: list[str] = field(default_factory=list)   # zusätzlich auf diesen Landingpages (z. B. ["dark"]), ohne zur Reihe zu gehören
     stream_url: str = ""         # gesetzt, wenn der Abend auch im Stream läuft (hybrid)
     stream_label: str = ""
+    cancelled: bool = False      # cancelled: true (oder abgesagt: true) – fällt aus, bleibt aber sichtbar (gekennzeichnet)
+    cancel_reason: str = ""      # optionaler Grund/Hinweis: cancelled: "krankheitsbedingt" oder absage_grund: "…"
     is_past: bool = False
     after: list["Event"] = field(default_factory=list)
     before: list["Event"] = field(default_factory=list)
@@ -476,7 +478,7 @@ class Event:
             "name": self.title,
             "startDate": self.start.isoformat(),
             "endDate": self.end.isoformat(),
-            "eventStatus": "https://schema.org/EventScheduled",
+            "eventStatus": "https://schema.org/" + ("EventCancelled" if self.cancelled else "EventScheduled"),
             "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
             "url": site["url"] + self.url,
             "location": {
@@ -489,6 +491,9 @@ class Event:
         }
         if self.teaser:
             data["description"] = self.teaser
+        if self.cancelled:
+            data["description"] = "Abgesagt" + (f" ({self.cancel_reason})" if self.cancel_reason else "") \
+                + (f". {self.teaser}" if self.teaser else ".")
         if image:
             data["image"] = [image]
         if self.djs:
@@ -616,6 +621,8 @@ def llms_txt(cfg: dict, upcoming: list, pages: list, kalender_url: str, landings
     zeilen += ["", "## Nächste Veranstaltungen", ""]
     for ev in upcoming[:16]:
         teile = [f"{WOCHENTAG[ev.start.weekday()]} {ev.start:%d.%m.%Y}, {ev.start:%H:%M} Uhr", ev.title]
+        if ev.cancelled:
+            teile.insert(0, "ABGESAGT" + (f" ({ev.cancel_reason})" if ev.cancel_reason else ""))
         if ev.byline:
             teile.append(ev.byline)
         if ev.genres:
@@ -676,7 +683,7 @@ def more_events(ev: "Event", upcoming: list["Event"], total: int, from_reihe: in
     Die Veranstaltung selbst und Programmpunkte am selben Abend (stehen schon als
     "Davor/Danach" auf der Seite) werden nicht noch einmal gezeigt.
     """
-    pool = [e for e in upcoming if e is not ev and e not in ev.after and e not in ev.before]
+    pool = [e for e in upcoming if e is not ev and e not in ev.after and e not in ev.before and not e.cancelled]
     same = [e for e in pool if ev.reihe and e.reihe == ev.reihe][:max(0, from_reihe)]
     rest = [e for e in pool if e not in same][:max(0, total - len(same))]
     return same, rest
@@ -1091,6 +1098,13 @@ def load_events(cfg: dict, tz: ZoneInfo) -> list[Event]:
                     ev.effekte.append(fx)
                 elif fx not in EFFEKTE:
                     warn(f"{path.name}: Effekt \"{fx}\" gibt es nicht – möglich: {', '.join(EFFEKTE)}")
+            # cancelled: true | "Grund"  (auch abgesagt:) – optional absage_grund: "…"
+            absage = meta.get("cancelled", meta.get("abgesagt"))
+            if absage:
+                ev.cancelled = True
+                grund = meta.get("absage_grund") or meta.get("cancel_reason") or (absage if isinstance(absage, str) else "")
+                ev.cancel_reason = str(grund or "").strip()
+                ev.effekte = []   # keine Party-Animationen auf einem ausgefallenen Abend
             if ev.facebook:   # öffentlich als Link "Facebook-Event" auf der Veranstaltungsseite
                 ev.links.append({"label": "Facebook-Event", "url": ev.facebook})
             if ev.reihe and ev.reihe not in reihen:
@@ -1751,6 +1765,8 @@ def ics_for(events: list[Event], cfg: dict, stamp: datetime, calname: str,
             lines.append(f"X-WR-CALDESC:{ics_escape(beschreibung)}")
     for ev in events:
         desc = " · ".join(x for x in [ev.byline, " · ".join(ev.genres), ev.entry] if x)
+        if ev.cancelled:
+            desc = "ABGESAGT – fällt aus" + (f" ({ev.cancel_reason})" if ev.cancel_reason else "") + ".\n\n" + desc
         if ev.teaser:
             desc += "\n\n" + ev.teaser
         if ev.stream_url:
@@ -1761,10 +1777,14 @@ def ics_for(events: list[Event], cfg: dict, stamp: datetime, calname: str,
                   f"DTSTAMP:{fmt(stamp)}",
                   f"DTSTART:{fmt(ev.start)}",
                   f"DTEND:{fmt(ev.end)}",
-                  f"SUMMARY:{ics_escape(ev.title + ' – Calavera')}",
+                  f"SUMMARY:{ics_escape(('Abgesagt: ' if ev.cancelled else '') + ev.title + ' – Calavera')}",
                   f"DESCRIPTION:{ics_escape(desc)}",
                   f"LOCATION:{ics_escape('Calavera, ' + club['address'] + ', ' + club['city'])}",
                   f"URL:{site['url']}{ev.url}"]
+        # Abgesagt: Kalender-Apps zeigen den Termin als abgesagt/durchgestrichen statt ihn still zu löschen.
+        # SEQUENCE hochzählen, damit Apps die Änderung als neuere Fassung übernehmen.
+        if ev.cancelled:
+            lines += ["STATUS:CANCELLED", "SEQUENCE:1"]
         # Flyer als Anhang (Verweis auf das Bild, nicht das Bild selbst). Absolute Adresse nötig.
         image = ev.visual_og
         if image:
@@ -1861,6 +1881,8 @@ def build(out: Path, now: datetime | None, strict: bool) -> int:
 
     def relative_label(ev: Event) -> str:
         """Etikett für den hervorgehobenen nächsten Termin (wird im Browser aktualisiert)."""
+        if ev.cancelled:
+            return "Abgesagt"
         if ev.start <= now < ev.end:
             return f"Läuft gerade · {hhmm(ev.start)}"
         days = (ev.start.date() - now.date()).days

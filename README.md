@@ -88,6 +88,29 @@ letzten Build vorbei ist, und hebt den nächsten Termin hervor („Heute“, „
 - Vorschaubilder für WhatsApp/Instagram/Signal (Open Graph) und Event-Daten für Google (schema.org)
 - Weiterleitungen von alten Adressen (`/privatveranstaltungen/` → `/calavera-mieten/`)
 
+## Abgesagt
+
+```yaml
+cancelled: true                  # oder mit Grund: cancelled: "Krankheitsbedingt"  (auch: abgesagt: true)
+# absage_grund: "Krankheitsbedingt"   # Grund auch getrennt möglich
+```
+
+Die Veranstaltung bleibt sichtbar – man soll sehen, dass der Termin da war, aber ausfällt. Titel dabei **nicht**
+ändern (kein „[Ausgefallen]“, kein Tag „Cancelled“), das erledigt das Feld überall:
+
+- **Kacheln** (Startseite, Programm, Landingpages): Chip „Abgesagt“, Stempel auf dem grau gedämpften Flyer,
+  durchgestrichener Titel, keine Effekte. Eine Absage wird nie die große Kachel – das wird der nächste echte Termin.
+- **Startseiten-Übernahme:** am Tag selbst „Fällt heute aus“ (+ Grund) statt Countdown, kein „Läuft gerade“.
+  Findet am selben Tag noch etwas anderes statt, hat das Vorrang.
+- **Veranstaltungsseite:** roter Hinweis „Diese Veranstaltung fällt aus“ ganz oben, kein „In den Kalender“, keine
+  Stream-Karte; Seitentitel „Abgesagt: …“. Unter „Weitere Termine“ anderer Seiten taucht sie nicht mehr auf.
+- **Google & Co.:** `eventStatus: EventCancelled` (JSON-LD), in `llms.txt` mit „ABGESAGT“.
+- **Kalender** (`kalender.ics`, Abo): `STATUS:CANCELLED`, Titel „Abgesagt: …“ – Handys zeigen ihn als abgesagt.
+- **Archiv:** mit Chip „Abgesagt“. **/intern/:** Warnung „nicht bewerben“.
+- **Scripts:** `media.py` (Wochenbild), `presse.py` und `reels.py` lassen abgesagte Termine weg;
+  `rausgegangen.py` meldet den Termin dort als abgesagt (`state`, siehe unten) und legt Abgesagtes nicht neu an.
+- IndexNow meldet die geänderten Seiten beim nächsten Deploy von selbst.
+
 ## Highlight und Stream
 
 ```yaml
@@ -826,6 +849,11 @@ RAUSGEGANGEN_API_KEY=… python rausgegangen.py status   # was steht dort, was f
   (möglich: aktiv-und-kreativ, ausstellung, feste-und-festival, film, food-und-drinks, gesprochenes,
   kinder-und-familien, konzerte-und-musik, markt, party, shows-und-performances, sport, theater).
 - **Gelöscht/umbenannt:** wird dort nicht automatisch gelöscht – `status` listet solche Events, dann in der Zentrale entfernen.
+
+Abgesagte Veranstaltungen (`cancelled: true`) werden als Termin mit `state: "cancelled"` gemeldet. Der Wert ist
+nicht aus der API-Doku belegt (bekannt ist nur `takes_place`); lehnt die API ihn ab, steht im Log ein Fehler für
+diesen Termin – dann den richtigen Wert per Umgebungsvariable `RAUSGEGANGEN_STATE_ABGESAGT` setzen oder den
+Termin in der Zentrale von Hand absagen.
 
 ## Wöchentliche Pressemitteilung (`presse.py`)
 

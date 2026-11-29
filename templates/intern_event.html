@@ -40,6 +40,7 @@
   <p class="kicker"><a href="/intern/">← Alle Veranstaltungen</a> · <a href="{{ ev.url }}">Öffentliche Seite ↗</a></p>
   <h1 class="display display--page">{{ s.title }}</h1>
   <p class="lead">{{ ev.start|wd_long }}, {{ ev.start|ddmmyyyy }} · {{ ev.start|hhmm }} Uhr</p>
+  {% if ev.cancelled %}<p class="cancel-note"><span class="cancel-note-label">Abgesagt</span> <span class="cancel-note-text">Diese Veranstaltung fällt aus – Texte und Bilder unten nicht mehr posten.</span></p>{% endif %}
 </section>
 
 <div class="wrap intern">

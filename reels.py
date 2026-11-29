@@ -718,6 +718,10 @@ def main() -> int:
         return 0
     events = build.load_events(cfg, tz)
     upcoming = [e for e in events if e.end > now]
+    for e in [e for e in upcoming if e.cancelled]:   # abgesagt (cancelled: true) – keine Reels mehr dafür
+        if args.auswahl and args.auswahl.lower() in e.slug.lower():
+            info(f"  · {e.start:%d.%m.} {e.title}: abgesagt – kein Reel")
+    upcoming = [e for e in upcoming if not e.cancelled]
 
     if args.auswahl == "woche":
         woche(upcoming, cfg, args, now)

@@ -888,3 +888,39 @@ a.fact:hover { background: var(--surface-2); color: var(--text); }
 @media (max-width: 520px) {
   .abo-actions .btn { flex: 1 1 100%; }
 }
+
+/* ==========================================================================
+   Abgesagt (cancelled: true in der .md): Termin bleibt sichtbar, ist aber klar als ausgefallen gekennzeichnet –
+   roter Chip/Etikett, Stempel auf dem gedämpften Flyer, durchgestrichener Titel, kein Countdown.
+   ========================================================================== */
+.chip--abgesagt { background: var(--accent); color: var(--on-accent); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+.tile.is-cancelled .t-flyer img { filter: grayscale(1) brightness(.45); }
+.tile.is-cancelled .t-title { text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: .08em; color: var(--text-2); }
+/* große Titel (große Kachel, Übernahme, Seite) nicht durchstreichen – schwer lesbar; Stempel + Etikett reichen */
+.tile.is-cancelled:is(.is-next, .is-takeover) .t-title { text-decoration: none; }
+.tile.is-cancelled .t-num { color: var(--text-3); }
+.t-stempel { position: absolute; top: 50%; left: 50%; z-index: 4; transform: translate(-50%, -50%) rotate(-12deg);
+  padding: .2em .55em .1em; border: 3px solid var(--accent-text); border-radius: 4px; background: rgba(11,11,11,.55);
+  font-family: var(--display); font-size: clamp(26px, 3vw, 44px); line-height: 1; letter-spacing: .06em; text-transform: uppercase;
+  color: #f1ebe2; white-space: nowrap; pointer-events: none; }
+.tile.is-cancelled .t-badge { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.program-grid .tile.is-next { order: -1; }   /* steht vor einer abgesagten Kachel davor, sonst bliebe die erste Reihe halb leer */
+/* Übernahme der Startseite: „Fällt heute aus“ statt Countdown */
+.tile.is-takeover .t-count.is-cancelled { color: var(--text-3); }
+.tile.is-takeover .t-count.is-cancelled b { color: var(--accent-text); text-transform: uppercase; }
+.tile.is-takeover.is-cancelled .t-stempel { font-size: clamp(34px, 4vw, 56px); }
+.tile.is-takeover.is-cancelled .t-more { background: var(--surface-3); color: var(--text); }
+@media (max-width: 640px) {
+  .tile:not(.is-next):not(.is-takeover) .t-stempel { display: none; }   /* Mini-Flyer: der Chip „Abgesagt“ reicht */
+}
+/* Veranstaltungsseite */
+.cancel-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 8px 0 0; padding: 16px 20px; border-radius: var(--radius);
+  background: rgba(var(--accent-rgb), .16); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .7); color: var(--text); }
+.cancel-note-label { display: inline-flex; padding: 6px 12px; border-radius: 999px; background: var(--accent); color: var(--on-accent);
+  font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+.cancel-note-text { margin: 0; font-size: 17px; line-height: 1.5; }
+.cancel-note-text a { color: var(--accent-text); margin-left: 4px; white-space: nowrap; }
+.event-kicker .t-badge--abgesagt { display: inline-flex; }
+.is-cancelled .event-flyer img { filter: grayscale(1) brightness(.55); }
+.archive-row .chip--abgesagt { margin-left: 8px; padding: 2px 8px; font-size: 11px; vertical-align: middle; }
+.is-cancelled .event-flyer { position: relative; }

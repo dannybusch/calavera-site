@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% from "partials/effekte.html" import flyer_fx, page_fx %}
-{% set title = ev.title ~ " · " ~ (ev.start|ddmmyyyy) %}
-{% set description = (ev.start|wd_long) ~ ", " ~ (ev.start|ddmmyyyy) ~ ", " ~ (ev.start|hhmm) ~ " Uhr im Calavera Bremen" ~ ((": " ~ ev.teaser) if ev.teaser else ".") %}
+{% set title = ("Abgesagt: " if ev.cancelled else "") ~ ev.title ~ " · " ~ (ev.start|ddmmyyyy) %}
+{% set description = ("Abgesagt – fällt aus. " if ev.cancelled else "") ~ (ev.start|wd_long) ~ ", " ~ (ev.start|ddmmyyyy) ~ ", " ~ (ev.start|hhmm) ~ " Uhr im Calavera Bremen" ~ ((": " ~ ev.teaser) if ev.teaser else ".") %}
 {% set og_type = "article" %}
 {% set og_image = ev.visual_og %}
-{% block body_class %}event-page{% if ev.is_past %} is-past{% endif %}{% endblock %}
+{% block body_class %}event-page{% if ev.is_past %} is-past{% endif %}{% if ev.cancelled %} is-cancelled{% endif %}{% endblock %}
 {% block head %}
 <script type="application/ld+json">
 {{ ev.json_ld(site, club)|tojson }}
@@ -15,7 +15,16 @@
   {{ page_fx(ev) }}
   <p class="back"><a href="/programm/">← Zurück zum Programm</a></p>
 
+  {% if ev.cancelled %}
+  {# Abgesagt (cancelled: true): klarer Hinweis ganz oben – die Seite bleibt, damit niemand ratlos sucht #}
+  <div class="cancel-note" role="status">
+    <span class="cancel-note-label">Abgesagt</span>
+    <p class="cancel-note-text"><strong>{% if ev.is_past %}Diese Veranstaltung ist ausgefallen.{% else %}Diese Veranstaltung fällt aus.{% endif %}</strong>{% if ev.cancel_reason %} {{ ev.cancel_reason }}{% endif %}
+      <a href="/programm/">Zum aktuellen Programm →</a></p>
+  </div>
+  {% else %}
   <p class="past-note" role="status"{% if not ev.is_past %} hidden{% endif %}>Diese Veranstaltung ist vorbei. <a href="/programm/">Zum aktuellen Programm →</a></p>
+  {% endif %}
 
   <div class="event-grid">
     <div class="event-visual">
@@ -23,6 +32,7 @@
       <a href="{{ ev.visual_url }}" class="event-flyer">
         <img src="{{ ev.visual_og or ev.visual_url }}" alt="{{ ev.visual_alt }}" decoding="async">
         {{ flyer_fx(ev, ev.visual_og or ev.visual_url) }}
+        {% if ev.cancelled %}<span class="t-stempel" aria-hidden="true">Abgesagt</span>{% endif %}
       </a>
       <a class="small-link" href="{{ ev.visual_url }}">Flyer in voller Größe <span aria-hidden="true">↗</span></a>
       {% else %}
@@ -32,7 +42,8 @@
 
     <article class="event-info">
       <p class="event-kicker">
-        {% if ev.highlight %}<span class="t-hl">{{ ev.highlight }}</span>{% endif %}
+        {% if ev.cancelled %}<span class="t-badge t-badge--abgesagt">Abgesagt</span>{% endif %}
+        {% if ev.highlight and not ev.cancelled %}<span class="t-hl">{{ ev.highlight }}</span>{% endif %}
         {% if ev.kind and ev.kind != ev.highlight %}<span class="chip">{{ ev.kind }}</span>{% endif %}
         <span class="label">{{ ev.start|wd_long }}</span>
       </p>
@@ -45,10 +56,10 @@
         <div><dt>Beginn</dt><dd>{{ ev.start|hhmm }}</dd></div>
         <div><dt>Ende</dt><dd>ca. {{ ev.end|hhmm }}</dd></div>
         {% if ev.entry %}<div><dt>Eintritt</dt><dd>{{ ev.entry }}</dd></div>{% endif %}
-        {% if ev.stream_url %}<div><dt>Wo</dt><dd>Vor Ort + Stream</dd></div>{% endif %}
+        {% if ev.stream_url and not ev.cancelled %}<div><dt>Wo</dt><dd>Vor Ort + Stream</dd></div>{% endif %}
       </dl>
 
-      {% if ev.stream_url %}
+      {% if ev.stream_url and not ev.cancelled %}
       {# Stream-Karte: vorher "Hör live mit", während der Veranstaltung "Jetzt live" (site.js schaltet um), danach weg #}
       <section class="ev-stream{% if ev.start <= now < ev.end %} is-live{% endif %}" aria-labelledby="stream-titel"
         data-start="{{ ev.start|iso }}" data-end="{{ ev.end|iso }}"{% if ev.is_past %} hidden{% endif %}>
@@ -82,7 +93,7 @@
       {% endif %}
 
       <div class="actions">
-        {% if not ev.is_past %}
+        {% if not ev.is_past and not ev.cancelled %}
         <a class="btn btn-light" href="{{ termin_url }}" download="{{ ev.slug }}.ics">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
           <span><span class="hide-sm">In den </span>Kalender</span></a>
@@ -94,15 +105,15 @@
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
           Location</a>
       </div>
-      {% if abo and not ev.is_past %}
+      {% if abo and not ev.is_past and not ev.cancelled %}
       <p class="abo-mini"><span class="label">Kalender-Abo</span> <a href="/programm/#kalender-abo">Alle Termine</a>{% if landing %} · <a href="{{ landing.url }}#kalender-abo">Nur {{ landing.title }}</a>{% endif %}</p>
       {% endif %}
 
       {% for o in ev.before %}
-      <a class="linked" href="{{ o.url }}"><span class="label accent">Davor · {{ o.start|hhmm }}</span><span class="linked-title">{{ o.title }}</span><span class="muted">{{ o.byline }}</span></a>
+      <a class="linked" href="{{ o.url }}"><span class="label accent">Davor · {{ o.start|hhmm }}{% if o.cancelled %} · Abgesagt{% endif %}</span><span class="linked-title">{{ o.title }}</span><span class="muted">{{ o.byline }}</span></a>
       {% endfor %}
       {% for o in ev.after %}
-      <a class="linked" href="{{ o.url }}"><span class="label accent">Danach · {{ o.start|hhmm }}</span><span class="linked-title">{{ o.title }}</span><span class="muted">{{ o.byline }}</span></a>
+      <a class="linked" href="{{ o.url }}"><span class="label accent">Danach · {{ o.start|hhmm }}{% if o.cancelled %} · Abgesagt{% endif %}</span><span class="linked-title">{{ o.title }}</span><span class="muted">{{ o.byline }}</span></a>
       {% endfor %}
     </article>
   </div>
