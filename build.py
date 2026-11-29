@@ -1973,7 +1973,7 @@ def build(out: Path, now: datetime | None, strict: bool) -> int:
     uebernahme_h = float(site_cfg.get("startseite_uebernahme_stunden", 6) or 6)
     render("index.html", "/", page_path="/", events=upcoming[:home_max],
            fx_css=fx_css_for([fx for ev in upcoming[:home_max][:fx_n] + uebernahme for fx in ev.effekte]),
-           more=max(0, len(upcoming) - home_max), alle=n_kommend, cols=cols, span=months_span(upcoming[:home_max]),
+           more=max(0, len(upcoming) - home_max), alle=n_kommend, has_archive=bool(past), cols=cols, span=months_span(upcoming[:home_max]),
            uebernahme=uebernahme, uebernahme_h=uebernahme_h, club_ld=club_json_ld(cfg, upcoming))
     render("programm.html", "/programm/", page_path="/programm/", events=upcoming, cols=cols, fx_css=fx_list(upcoming),
            span=months_span(upcoming), has_archive=bool(past), club_ld=club_json_ld(cfg, upcoming, max_events=50))
