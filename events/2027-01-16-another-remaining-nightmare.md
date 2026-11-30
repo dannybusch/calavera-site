@@ -7,6 +7,7 @@ subtitle: "Spinne & Doc Grotabol & Frank S aus HB"
 djs: ["Spinne", "Doc Grotabol", "Frank S"]
 genres: ["Postpunk", "Gothic", "NDW", "Wave", "EBM", "Industrial"]
 tags: ["Rauchfrei"]
+effekte: ["superdark"]
 ---
 
 Die große Dunkelnacht im Calavera: »Another Remaining Nightmare« – ein **düstermelodisches Treffen** mit den drei Szene-DJs Spinne, Doc Grotabol und Frank S aus HB.
