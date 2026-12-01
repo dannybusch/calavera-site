@@ -46,8 +46,8 @@ on:
     - cron: "7 23 30 11 *"
     - cron: "7 23 1-23 12 *"
     # Netz, weil GitHub geplante Läufe teils um Stunden verspätet oder ganz auslässt (so am 1.12.2026):
-    # im Advent zusätzlich 05:47 UTC = 06:47 Uhr. Kostet nichts – hochladen.py lädt nur Geändertes hoch.
-    - cron: "47 5 1-24 12 *"
+    # im Advent zusätzlich 04:47 UTC = 05:47 Uhr. Kostet nichts – hochladen.py lädt nur Geändertes hoch.
+    - cron: "47 1 1-24 12 *"
   workflow_dispatch:
     inputs:
       dry_run:
