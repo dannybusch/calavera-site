@@ -12,6 +12,7 @@ den Browser von Playwright (einmal: python -m playwright install chromium) und f
   python reels.py woche                Programm der nächsten 7 Tage (--ab 2026-11-02 --tage 7)
   python reels.py kellerfunk           Kellerfunk-Sendeplan eines Monats (--monat 2026-11, --plan datei.yml)
   python reels.py advent               Ankündigung Adventskalender: Reel, Beitragsbild 1080 × 1350, Bildtext
+  python reels.py advent --story       Story-Bild zur Tür von heute (--tuer 5 · --alle)
   python reels.py --liste              zeigt, was es rendern würde
   python reels.py melancholie --pruefen   prüft nur Musik/BPM/Eins
 
@@ -37,7 +38,7 @@ import struct
 import subprocess
 import sys
 import wave
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -607,11 +608,60 @@ def standbild(ordner: Path, vorlage: str, daten: dict, ziel: Path, hoehe: int) -
         browser.close()
 
 
+def advent_storys(a, cfg, args, now) -> None:
+    """Tägliche Story (1080 × 1920, Bild) zur Tür: Nummer, Datum, von wem der Tipp ist – NICHT der Song.
+    Standard: die Tür von heute. --tuer 3,4 für bestimmte Türen, --alle für alle ausgefüllten (vorbereiten).
+    Dazu story-links.txt mit dem Link je Tür für den Link-Sticker in der Instagram-App."""
+    rcfg = cfg.get("reels", {}) or {}
+    if args.alle:
+        tage = list(range(1, 25))
+    elif args.tuer:
+        tage = [int(x) for x in str(args.tuer).split(",") if x.strip()]
+    else:
+        heute = now.date()
+        if not (heute.year == a.jahr and heute.month == 12 and 1 <= heute.day <= 24):
+            fehler("heute ist keine Tür dran – mit --tuer N eine bestimmte Tür wählen oder --alle")
+        tage = [heute.day]
+    basis = cfg["site"]["url"].rstrip("/") + a.url
+    ziel_dir = AUSGABE / f"adventskalender-{a.jahr}"
+    ziel_dir.mkdir(parents=True, exist_ok=True)
+    ordner = arbeitsordner(f"adventskalender-{a.jahr}-story")
+    # story-links.txt sammelt alle bisher erzeugten Türen (ein Lauf für Tür 5 löscht Tür 1–4 nicht)
+    links_datei = ziel_dir / "story-links.txt"
+    alt = {int(m.group(1)): z for z in (links_datei.read_text(encoding="utf-8").splitlines() if links_datei.is_file() else [])
+           if (m := re.match(r"Tür\s+(\d+) ", z))}
+    links = []
+    for tag in tage:
+        t = a.tueren.get(tag)
+        if not t or not t.fertig:
+            info(f"  · Tür {tag}: noch nicht ausgefüllt (song/kuenstler/person) – übersprungen")
+            continue
+        d = date(a.jahr, 12, tag)
+        daten = {"tag": tag, "datum": f"{d:%d.%m.}", "wochentag": build.WOCHENTAG[d.weekday()],
+                 "person": t.person, "rolle": t.rolle, "kicker": f"Calavera · Adventskalender {a.jahr}",
+                 "atmo": rcfg.get("advent_story_atmo"), "hilfslinien": args.hilfslinien}   # Story ohne Schnee (Standard)
+        ziel = ziel_dir / f"story-tuer-{tag:02d}.jpg"
+        standbild(ordner, "advent-story", daten, ziel, 1920)
+        links.append(f"Tür {tag:2d} ({daten['wochentag']} {daten['datum']}): {basis}#tuer-{tag}")
+        info(f"  → {ziel.relative_to(ROOT)}  (Tipp von {t.person})")
+    for z in links:
+        alt[int(re.match(r"Tür\s+(\d+) ", z).group(1))] = z
+    links = [alt[k] for k in sorted(alt)]
+    if links:
+        kopf = ["Link-Sticker in der Instagram-App: Story-Bild hochladen → Sticker „Link“ → Adresse einfügen,",
+                "Sticker-Text z. B. „Tür öffnen“. Der Link öffnet die Tür direkt (#tuer-N). Unten im Bild ist Platz dafür.", ""]
+        links_datei.write_text("\n".join(kopf + links) + "\n", encoding="utf-8")
+        info(f"  → {links_datei.relative_to(ROOT)}")
+
+
 def advent(cfg, args, now) -> None:
     rcfg = cfg.get("reels", {}) or {}
     a = build.load_advent(set())
     if not a:
         fehler("kein Adventskalender gefunden (advent/adventskalender<jahr>.yml ohne draft: true)")
+    if args.story:
+        advent_storys(a, cfg, args, now)
+        return
     start = datetime(a.jahr, 12, 1, tzinfo=now.tzinfo)
     vor_start = now < start
     fertig = [t for t in a.tueren.values() if t.fertig]
@@ -699,6 +749,9 @@ def main() -> int:
     ap.add_argument("--bpm", type=float, help="woche/kellerfunk/advent: Tempo der Musik")
     ap.add_argument("--eins", help="woche/kellerfunk/advent: Zeitpunkt der Eins in der Musik")
     ap.add_argument("--monat", help="kellerfunk: Monat JJJJ-MM (Standard: bis zum 14. dieser, danach der nächste)")
+    ap.add_argument("--story", action="store_true", help="advent: Story-Bild zur Tür von heute (Nummer + von wem, ohne Song)")
+    ap.add_argument("--tuer", help="advent --story: nur diese Tür(en), z. B. 5 oder 5,6")
+    ap.add_argument("--alle", action="store_true", help="advent --story: alle ausgefüllten Türen auf einmal")
     ap.add_argument("--plan", help="kellerfunk: Sendeplan aus dieser Datei/Adresse statt live.calavera.club/config.yml")
     args = ap.parse_args()
 

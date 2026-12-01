@@ -675,6 +675,7 @@ python reels.py melancholie --pruefen       # nur Musik prüfen: Tempo und Eins
 python reels.py woche                       # Programm der nächsten 7 Tage (--ab 2026-11-02 --tage 7)
 python reels.py kellerfunk                  # Kellerfunk-Sendeplan eines Monats (--monat 2026-11)
 python reels.py advent                      # Ankündigung Adventskalender: Reel + Beitragsbild + Bildtext
+python reels.py advent --story              # Story-Bild zur Tür von heute (--tuer 5 · --alle)
 ```
 
 Weitere Schalter: `--vorlage flyerfahrt,teaser`, `--countdown 7,3,1,0`, `--klick` (Metronom statt Musik,
@@ -723,6 +724,14 @@ aus `config.yml → kuenstler` (Name wie bei `person:` oder mit „DJ “ davor)
 `advent-beitrag.html`, `advent.css`. Ab dem 1.12. heißt es „Jetzt offen“ statt „Ab 1.12.“.
 Musik wie bei `woche`: `--musik datei.mp3 --bpm 100 --eins 0:19.19` oder in `config.yml → reels:`
 `advent_musik`, `advent_bpm`, `advent_eins` (optional `advent_atmo`, Standard `schnee`).
+
+**Tägliche Story zur Tür:** `python reels.py advent --story` macht ein Story-Bild (1080 × 1920) zur Tür von heute:
+rote Tür einen Spalt offen, dahinter ein „?“, darunter „Tür N · Datum“ und „Der Tipp von heute kommt von <Name>“
+mit `rolle:` – **den Song verrät sie nicht**. `--tuer 5` (oder `5,6`) für bestimmte Türen, `--alle` für alle
+ausgefüllten auf einmal (zum Vorbereiten; `reels/out/` wird nicht committet). Ergebnis:
+`reels/out/adventskalender-<jahr>/story-tuer-NN.jpg` und `story-links.txt` mit dem Link je Tür
+(`…/adventskalender/#tuer-N` öffnet die Tür direkt). Den Link setzt du in der Instagram-App als Link-Sticker
+in die freie Fläche unter „Tür öffnen ↓“. Vorlage: `reels/vorlagen/advent-story.html`.
 
 Die Stimmung passt sich den Effekten der Website an: Nebel bei `rauschnebel` & Co., Blitze bei `gewitter`,
 Konfetti bei `konfetti`, Schnee bei `snow`, Sterne bei `twinklestar` – sonst Funken.

@@ -1581,7 +1581,11 @@ def _fnv1a(text: str) -> str:
 def _advent_raten(e: dict, tag: int, jahr_kal: int, wo: str) -> tuple[list[int], str, str]:
     """Ratespiel „Wann ist der Song erschienen?“: das richtige Jahr + zwei falsche, gemischt.
     jahr_raten: [1983, 1991] in der Tür legt die falschen selbst fest; jahr_raten: false schaltet das Spiel ab.
-    Sonst gewürfelt: ±2 bis 5 Jahre ums echte Jahr, nicht in der Zukunft – fest pro Tür (alle sehen dieselben Zahlen).
+    Sonst gewürfelt, fest pro Tür (alle sehen dieselben Zahlen): erst wird ausgelost, ob das richtige Jahr
+    das kleinste, mittlere oder größte der drei ist (über die 24 Türen gleich oft, siehe _advent_raten_rang),
+    dann die falschen Jahre 2 bis 5 Jahre darunter/darüber – nie in der Zukunft, die beiden falschen
+    mindestens 2 auseinander. Ist darüber zu wenig Platz (neue Songs), darf ein falsches Jahr auch 1 neben
+    dem echten liegen; reicht auch das nicht, wird der nächstmögliche Rang genommen.
     Ins HTML kommt nur ein Prüfwert des richtigen Jahres, nicht das Jahr selbst."""
     roh_jahr = str(e.get("erschienen") or "").strip()
     vorgabe = e.get("jahr_raten")
@@ -1591,6 +1595,8 @@ def _advent_raten(e: dict, tag: int, jahr_kal: int, wo: str) -> tuple[list[int],
     rng = random.Random(f"{jahr_kal}-{tag}-{echt}-{e.get('song')}")
     falsch: list[int] = []
     if vorgabe not in (None, True, ""):
+        # Vorgabe: genau wie bisher (fehlt ein Jahr, wird es wie früher dazugewürfelt) –
+        # so bleiben festgenagelte Türen Zahl für Zahl und in derselben Reihenfolge.
         werte = vorgabe if isinstance(vorgabe, list) else [vorgabe]
         for w in werte:
             try:
@@ -1603,20 +1609,54 @@ def _advent_raten(e: dict, tag: int, jahr_kal: int, wo: str) -> tuple[list[int],
         if len(falsch) > 2:
             hinweis(f"{wo}: jahr_raten: mehr als zwei Jahre – nehme die ersten beiden")
             falsch = falsch[:2]
-    kandidaten = [echt + d for d in (-5, -4, -3, -2, 2, 3, 4, 5)
-                  if echt + d <= jahr_kal and echt + d not in falsch]
-    rng.shuffle(kandidaten)
-    for k in kandidaten:
-        if len(falsch) >= 2:
-            break
-        if all(abs(k - f) >= 2 for f in falsch):     # nicht zwei fast gleiche Jahre
-            falsch.append(k)
+        kandidaten = [echt + d for d in (-5, -4, -3, -2, 2, 3, 4, 5)
+                      if echt + d <= jahr_kal and echt + d not in falsch]
+        rng.shuffle(kandidaten)
+        for k in kandidaten:
+            if len(falsch) >= 2:
+                break
+            if all(abs(k - f) >= 2 for f in falsch):     # nicht zwei fast gleiche Jahre
+                falsch.append(k)
+    else:
+        falsch = _advent_raten_wuerfeln(echt, _advent_raten_rang(tag, jahr_kal), jahr_kal, rng)
     if len(falsch) < 2:
         return [], "", ""
     wahl = [echt] + falsch
     rng.shuffle(wahl)
     salz = f"{random.SystemRandom().getrandbits(32):08x}"
     return wahl, salz, _fnv1a(salz + str(echt))
+
+
+def _advent_raten_rang(tag: int, jahr_kal: int) -> int:
+    """Wo das richtige Jahr unter den dreien stehen soll: 0 = kleinstes, 1 = mittleres, 2 = größtes.
+    Je 8 der 24 Türen, Verteilung pro Kalenderjahr fest ausgelost."""
+    folge = [0, 1, 2] * 8
+    random.Random(f"{jahr_kal}-raten-rang").shuffle(folge)
+    return folge[(tag - 1) % 24]
+
+
+def _advent_raten_wuerfeln(echt: int, rang: int, jahr_kal: int, rng: random.Random) -> list[int]:
+    """Zwei falsche Jahre so, dass echt den gewünschten Rang hat (oder den nächstmöglichen)."""
+    unten = [echt - d for d in (2, 3, 4, 5)]
+
+    def paare(r: int) -> list[tuple[int, int]]:
+        for abst in ((2, 3, 4, 5), (1, 2, 3, 4, 5)):            # erst ≥2 Abstand, notfalls 1
+            oben = [echt + d for d in abst if echt + d <= jahr_kal]
+            if r == 0:
+                p = [(a, b) for a in oben for b in oben if b - a >= 2]
+            elif r == 2:
+                p = [(a, b) for a in unten for b in unten if b - a >= 2]
+            else:
+                p = [(a, b) for a in unten for b in oben]
+            if p:
+                return p
+        return []
+
+    for r in sorted(range(3), key=lambda r: (abs(r - rang), r)):
+        p = paare(r)
+        if p:
+            return list(rng.choice(p))
+    return []
 
 
 def load_advent(belegt: set[str]) -> Advent | None:

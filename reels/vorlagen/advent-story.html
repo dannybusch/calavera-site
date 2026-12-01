@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Story · Adventskalender-Tür</title><link rel="stylesheet" href="basis.css"><link rel="stylesheet" href="advent.css">
+<style>
+/* Tägliche Story zur Tür von heute (reels.py advent --story), 1080 × 1920 als Bild.
+   Zeigt nur Türnummer, Datum und von wem der Tipp ist – den Song nicht. Die Tür steht einen Spalt offen,
+   dahinter ein "?". Unten bleibt Platz für Instagrams Link-Sticker (in der App setzen, Link in story-links.txt).
+   Instagram überdeckt oben ~220 px und unten ~400 px: alles Wichtige liegt dazwischen. */
+.stage { text-align: center; }
+.kicker { position: absolute; left: 60px; right: 60px; top: 262px; }
+.tuer { position: absolute; left: 50%; top: 410px; width: 420px; height: 520px; margin-left: -210px; perspective: 1600px; perspective-origin: 50% 50%; }
+.tuer .door-in { padding: 26px 30px 30px 40%; }
+.tuer .di-num { font-size: 24px; }
+.tuer .di-frage { font-size: 300px; }
+.tuer .door-front { transform: rotateY(-62deg); padding: 26px 30px; }
+.tuer .df-num { font-size: 330px; }
+.tuer .df-lab { font-size: 26px; }
+.unter { position: absolute; left: 60px; right: 60px; top: 1040px; }
+.datum { font: 500 30px/1 "IBM Plex Mono", monospace; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-text); }
+.von { margin-top: 42px; font-size: 44px; color: var(--text-2); }
+.name { margin-top: 10px; color: var(--hell); }
+.rolle { margin-top: 18px; font: 500 28px/1 "IBM Plex Mono", monospace; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.frage { margin-top: 48px; font-size: 40px; color: var(--text-2); }
+.frage strong { color: var(--text); font-weight: 500; }
+</style></head>
+<body>
+<div class="stage" id="stage">
+  <div class="ebene" id="atmo"></div>
+  <p class="kicker" id="kicker"></p>
+  <div class="tuer door is-rot" id="tuer">
+    <div class="door-in"><span class="di-num" id="innen-nr"></span><span class="di-frage">?</span></div>
+    <div class="door-front"><span class="df-num" id="nr"></span><span class="df-lab" id="lab"></span></div>
+  </div>
+  <div class="unter">
+    <p class="datum" id="datum"></p>
+    <p class="von">Der Tipp von heute kommt von</p>
+    <div class="display name" id="name"></div>
+    <p class="rolle" id="rolle"></p>
+    <p class="frage" id="frage"></p>
+  </div>
+</div>
+<script src="daten.js"></script>
+<script src="reel.js"></script>
+<script>
+const { D, $, textBlock, atmo } = Reel;
+if (D.atmo) atmo($("atmo"), D.atmo, { dichte: .3 });
+$("kicker").textContent = D.kicker;
+$("nr").textContent = D.tag;
+$("innen-nr").textContent = String(D.tag).padStart(2, "0");
+$("lab").textContent = D.datum;
+$("datum").textContent = `Tür ${D.tag} · ${D.wochentag} ${D.datum}`;
+// erst messen, wenn die Schrift geladen ist (sonst misst fit() mit der Ersatzschrift)
+document.fonts.load('190px "Bebas Neue"', D.person).then(() => textBlock($("name"), "", D.person, { maxW: 960, maxPx: 190, minPx: 90, zweizeilig: false }));
+$("rolle").textContent = D.rolle || "";
+$("frage").innerHTML = "Welcher Song steckt dahinter? <strong>Tür öffnen ↓</strong>";
+window.REEL = { beats: 4, render() {} };
+</script>
+</body></html>

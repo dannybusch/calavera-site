@@ -44,6 +44,7 @@ tueren:
     song: "Without You"
     kuenstler: "Mötley Crüe"
     erschienen: "1989"
+    jahr_raten: [1984, 1994]                 # festgenagelt: so war Tür 1 am 1.12. schon live
     person: "Christine"
     rolle: "Inhaberin"
     text: "Die Powerballade aus den 80ern - aus dem Album »Dr. Feelgood«"
