@@ -2,7 +2,7 @@
 title: "Silvester Party"
 teaser: "Die erstbeste Party für das neue Jahr - nur mit exzellenter Musik"
 start: "2026-12-31 22:00"
-djs: ["DJ Kijote"]
+djs: ["DJ Pete Bo", "DJ Matze"]
 genres: ["Pop", "Rock", "Wave", "Electro", "Indie", "Hip Hop", "Querbeet"]
 tags: ["Ab 18"]
 effekte: [lichtorgel3]
