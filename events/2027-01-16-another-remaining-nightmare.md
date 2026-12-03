@@ -6,7 +6,7 @@ start: "2027-01-16 21:00"
 subtitle: "Spinne & Doc Grotabol & Frank S aus HB"
 djs: ["Spinne", "Doc Grotabol", "Frank S"]
 genres: ["Postpunk", "Gothic", "NDW", "Wave", "EBM", "Industrial"]
-tags: ["Rauchfrei", ["ab 21:00h"]]
+tags: ["Rauchfrei", "ab 21:00h"]
 effekte: ["superdark"]
 ---
 
