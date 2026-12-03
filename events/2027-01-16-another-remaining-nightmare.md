@@ -3,7 +3,7 @@ title: "Another Remaining Nightmare"
 teaser: "Ein düstermelodisches Treffen: harte Elektronik, traurige Gitarren und morbide Romantik."
 reihe: dark                    # Calavera Dark (siehe config.yml → reihen)
 start: "2027-01-16 21:00"
-end: "2027-01-16 04:00"
+end: "2027-01-17 04:00"
 subtitle: "Spinne & Doc Grotabol & Frank S aus HB"
 djs: ["Spinne", "Doc Grotabol", "Frank S"]
 genres: ["Postpunk", "Gothic", "NDW", "Wave", "EBM", "Industrial"]
