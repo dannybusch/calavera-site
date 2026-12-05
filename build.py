@@ -1578,15 +1578,19 @@ def _fnv1a(text: str) -> str:
     return f"{h:08x}"
 
 
-def _advent_raten(e: dict, tag: int, jahr_kal: int, wo: str) -> tuple[list[int], str, str]:
+def _advent_raten(e: dict, tag: int, jahr_kal: int, wo: str, pos: int | None = None,
+                  still: bool = False) -> tuple[list[int], str, str]:
     """Ratespiel „Wann ist der Song erschienen?“: das richtige Jahr + zwei falsche, gemischt.
     jahr_raten: [1983, 1991] in der Tür legt die falschen selbst fest; jahr_raten: false schaltet das Spiel ab.
+    jahr_raten: [1994, 1991, 1989] (drei Jahre, das echte dabei) = genau diese Knöpfe in dieser Reihenfolge.
     Sonst gewürfelt, fest pro Tür (alle sehen dieselben Zahlen): erst wird ausgelost, ob das richtige Jahr
     das kleinste, mittlere oder größte der drei ist (über die 24 Türen gleich oft, siehe _advent_raten_rang),
     dann die falschen Jahre 2 bis 5 Jahre darunter/darüber – nie in der Zukunft, die beiden falschen
     mindestens 2 auseinander. Ist darüber zu wenig Platz (neue Songs), darf ein falsches Jahr auch 1 neben
     dem echten liegen; reicht auch das nicht, wird der nächstmögliche Rang genommen.
+    Auch der Knopf (1./2./3.), auf dem das richtige Jahr steht, ist über die 24 Türen gleich verteilt.
     Ins HTML kommt nur ein Prüfwert des richtigen Jahres, nicht das Jahr selbst."""
+    melde = (lambda _t: None) if still else hinweis
     roh_jahr = str(e.get("erschienen") or "").strip()
     vorgabe = e.get("jahr_raten")
     if vorgabe is False or not re.fullmatch(r"\d{4}", roh_jahr):
@@ -1594,6 +1598,14 @@ def _advent_raten(e: dict, tag: int, jahr_kal: int, wo: str) -> tuple[list[int],
     echt = int(roh_jahr)
     rng = random.Random(f"{jahr_kal}-{tag}-{echt}-{e.get('song')}")
     falsch: list[int] = []
+    if isinstance(vorgabe, list) and len(vorgabe) == 3 and echt in _advent_int_liste(vorgabe):
+        # Drei Jahre inkl. dem echten = genau diese drei in genau dieser Reihenfolge (zum Festnageln offener Türen)
+        wahl = _advent_int_liste(vorgabe)
+        if len(set(wahl)) != 3:
+            melde(f"{wo}: jahr_raten: drei verschiedene Jahreszahlen nötig – Ratespiel aus")
+            return [], "", ""
+        salz = f"{random.SystemRandom().getrandbits(32):08x}"
+        return wahl, salz, _fnv1a(salz + str(echt))
     if vorgabe not in (None, True, ""):
         # Vorgabe: genau wie bisher (fehlt ein Jahr, wird es wie früher dazugewürfelt) –
         # so bleiben festgenagelte Türen Zahl für Zahl und in derselben Reihenfolge.
@@ -1602,12 +1614,12 @@ def _advent_raten(e: dict, tag: int, jahr_kal: int, wo: str) -> tuple[list[int],
             try:
                 w = int(w)
             except (TypeError, ValueError):
-                hinweis(f"{wo}: jahr_raten: „{w}“ ist keine Jahreszahl – wird ignoriert")
+                melde(f"{wo}: jahr_raten: „{w}“ ist keine Jahreszahl – wird ignoriert")
                 continue
             if w != echt and w not in falsch:
                 falsch.append(w)
         if len(falsch) > 2:
-            hinweis(f"{wo}: jahr_raten: mehr als zwei Jahre – nehme die ersten beiden")
+            melde(f"{wo}: jahr_raten: mehr als zwei Jahre – nehme die ersten beiden")
             falsch = falsch[:2]
         kandidaten = [echt + d for d in (-5, -4, -3, -2, 2, 3, 4, 5)
                       if echt + d <= jahr_kal and echt + d not in falsch]
@@ -1621,8 +1633,13 @@ def _advent_raten(e: dict, tag: int, jahr_kal: int, wo: str) -> tuple[list[int],
         falsch = _advent_raten_wuerfeln(echt, _advent_raten_rang(tag, jahr_kal), jahr_kal, rng)
     if len(falsch) < 2:
         return [], "", ""
-    wahl = [echt] + falsch
-    rng.shuffle(wahl)
+    if vorgabe not in (None, True, ""):
+        wahl = [echt] + falsch
+        rng.shuffle(wahl)                 # wie bisher, damit festgenagelte Türen gleich bleiben
+    else:
+        rng.shuffle(falsch)
+        wahl = falsch[:]
+        wahl.insert(_advent_raten_pos(tag, jahr_kal) if pos is None else pos, echt)
     salz = f"{random.SystemRandom().getrandbits(32):08x}"
     return wahl, salz, _fnv1a(salz + str(echt))
 
@@ -1633,6 +1650,50 @@ def _advent_raten_rang(tag: int, jahr_kal: int) -> int:
     folge = [0, 1, 2] * 8
     random.Random(f"{jahr_kal}-raten-rang").shuffle(folge)
     return folge[(tag - 1) % 24]
+
+
+def _advent_raten_positionen(roh: list, jahr_kal: int) -> dict[int, int]:
+    """Knopf des richtigen Jahres für alle gewürfelten Türen, so dass es über alle Türen
+    (inkl. festgenagelter, deren Knopf feststeht) möglichst gleich oft 1./2./3. Knopf ist."""
+    fest, frei = [0, 0, 0], []
+    for e in roh:
+        if not isinstance(e, dict):
+            continue
+        try:
+            tag = int(e.get("tag"))
+        except (TypeError, ValueError):
+            continue
+        if e.get("jahr_raten") in (None, True, ""):
+            frei.append(tag)
+            continue
+        wahl, _, _ = _advent_raten(e, tag, jahr_kal, "", still=True)
+        if wahl:
+            fest[wahl.index(int(str(e.get("erschienen")).strip()))] += 1
+    gesamt = len(frei) + sum(fest)
+    soll = [gesamt // 3 + (1 if i < gesamt % 3 else 0) for i in range(3)]
+    folge = [i for i in range(3) for _ in range(max(0, soll[i] - fest[i]))]
+    while len(folge) < len(frei):                   # falls festgenagelte Türen schon zu viel haben
+        folge.append(min(range(3), key=lambda i: fest[i] + folge.count(i)))
+    random.Random(f"{jahr_kal}-raten-pos").shuffle(folge)
+    return dict(zip(sorted(frei), folge))
+
+
+def _advent_raten_pos(tag: int, jahr_kal: int) -> int:
+    """Auf welchem Knopf das richtige Jahr steht: 0 = links/erster, 1 = Mitte, 2 = rechts.
+    Je 8 der 24 Türen, unabhängig vom Rang (kleinstes/mittleres/größtes) ausgelost."""
+    folge = [0, 1, 2] * 8
+    random.Random(f"{jahr_kal}-raten-pos").shuffle(folge)
+    return folge[(tag - 1) % 24]
+
+
+def _advent_int_liste(werte: list) -> list[int]:
+    out = []
+    for w in werte:
+        try:
+            out.append(int(w))
+        except (TypeError, ValueError):
+            pass
+    return out
 
 
 def _advent_raten_wuerfeln(echt: int, rang: int, jahr_kal: int, rng: random.Random) -> list[int]:
@@ -1677,6 +1738,7 @@ def load_advent(belegt: set[str]) -> Advent | None:
                 warn(f"advent/{path.name}: jahr: fehlt oder ist ungültig – Seite wird übersprungen")
                 continue
             tueren = {}
+            knopf = _advent_raten_positionen(d.get("tueren") or [], jahr)
             for e in d.get("tueren") or []:
                 if not isinstance(e, dict):
                     continue
@@ -1689,7 +1751,7 @@ def load_advent(belegt: set[str]) -> Advent | None:
                     hinweis(f"advent/{path.name}: tag: {tag} ist doppelt oder nicht 1–24 – wird ignoriert")
                     continue
                 txt = lambda k: str(e.get(k) or "").strip()  # noqa: E731
-                raten, salz, pruef = _advent_raten(e, tag, jahr, f"advent/{path.name}, Tür {tag}")
+                raten, salz, pruef = _advent_raten(e, tag, jahr, f"advent/{path.name}, Tür {tag}", knopf.get(tag))
                 tueren[tag] = AdventTuer(raten=raten, raten_salz=salz, raten_h=pruef,
                     tag=tag, datum=date(jahr, 12, tag), song=txt("song"), kuenstler=txt("kuenstler"),
                     erschienen=txt("erschienen"), person=txt("person"), rolle=txt("rolle"),

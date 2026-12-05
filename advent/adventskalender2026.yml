@@ -44,7 +44,7 @@ tueren:
     song: "Without You"
     kuenstler: "Mötley Crüe"
     erschienen: "1989"
-    jahr_raten: [1984, 1994]                 # festgenagelt: so war Tür 1 am 1.12. schon live
+    jahr_raten: [1989, 1984, 1994]                 # feste Knöpfe (Tür 1, am 5.12. neu verteilt)
     person: "Christine"
     rolle: "Inhaberin"
     text: "Die Powerballade aus den 80ern - aus dem Album »Dr. Feelgood«"
@@ -59,6 +59,7 @@ tueren:
     song: "Girls And Boys"
     kuenstler: "Blur"
     erschienen: 1994
+    jahr_raten: [1991, 1989, 1994]           # feste Knöpfe (Tür 2, am 5.12. neu verteilt)
     person: "Kijote"
     rolle: "DJ"
     text: "Ein Song, der nahezu in jede Party passt"
@@ -74,6 +75,7 @@ tueren:
     song: "Lithium"
     kuenstler: "Nirvana"
     erschienen: 1991
+    jahr_raten: [1988, 1996, 1991]           # feste Knöpfe (Tür 3, am 5.12. neu verteilt)
     person: "Pete Bo"
     rolle: "DJ"
     text: "Der fünfte Track des legendären »Nevermind«-Albums"
@@ -88,6 +90,7 @@ tueren:
     song: "Black"
     kuenstler: "Pearl Jam"
     erschienen: 1991
+    jahr_raten: [1989, 1991, 1987]           # feste Knöpfe (Tür 4, am 5.12. neu verteilt)
     person: "Matze"
     rolle: "DJ"
     text: "Aus dem Debütalbum »Ten« von Pearl Jam"
@@ -103,6 +106,7 @@ tueren:
     song: "Never Surrender"
     kuenstler: "Lion"
     erschienen: 1987
+    jahr_raten: [1987, 1985, 1982]           # feste Knöpfe (Tür 5, am 5.12. neu verteilt)
     person: "Ärger Müller"
     rolle: "DJ"
     text: "Niemals aufgeben, auch nicht in schwierigen Situationen"

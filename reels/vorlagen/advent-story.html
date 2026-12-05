@@ -18,6 +18,9 @@
 .datum { font: 500 30px/1 "IBM Plex Mono", monospace; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-text); }
 .von { margin-top: 42px; font-size: 44px; color: var(--text-2); }
 .name { margin-top: 10px; color: var(--hell); }
+/* Großbuchstaben mit Umlaut (Ä Ö Ü): Bebas Neue mit line-height .9 lässt keinen Platz für die Punkte –
+   ohne Polster ragen sie in „Der Tipp von heute kommt von“. Nur dann Abstand, damit Namen ohne Umlaut gleich bleiben. */
+.name.mit-umlaut .fit { padding-top: .2em; }
 .rolle { margin-top: 18px; font: 500 28px/1 "IBM Plex Mono", monospace; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
 .frage { margin-top: 48px; font-size: 40px; color: var(--text-2); }
 .frage strong { color: var(--text); font-weight: 500; }
@@ -49,7 +52,10 @@ $("innen-nr").textContent = String(D.tag).padStart(2, "0");
 $("lab").textContent = D.datum;
 $("datum").textContent = `Tür ${D.tag} · ${D.wochentag} ${D.datum}`;
 // erst messen, wenn die Schrift geladen ist (sonst misst fit() mit der Ersatzschrift)
-document.fonts.load('190px "Bebas Neue"', D.person).then(() => textBlock($("name"), "", D.person, { maxW: 960, maxPx: 190, minPx: 90, zweizeilig: false }));
+document.fonts.load('190px "Bebas Neue"', D.person).then(() => {
+  textBlock($("name"), "", D.person, { maxW: 960, maxPx: 190, minPx: 90, zweizeilig: false });
+  if (/[ÄÖÜäöü]/.test(D.person)) $("name").classList.add("mit-umlaut");   // .display schreibt groß → auch ä/ö/ü
+});
 $("rolle").textContent = D.rolle || "";
 $("frage").innerHTML = "Welcher Song steckt dahinter? <strong>Tür öffnen ↓</strong>";
 window.REEL = { beats: 4, render() {} };
