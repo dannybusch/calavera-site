@@ -1,0 +1,48 @@
+--- a/.github/workflows/deploy.yml
++++ b/.github/workflows/deploy.yml
+@@ -4,7 +4,8 @@
+ #  Läuft
+ #    - bei jedem Push auf den Branch "main"
+ #    - täglich nach Clubschluss (damit Vergangenes ins Archiv wandert)
+-#    - 30.11.–23.12. zusätzlich kurz nach Mitternacht (neue Tür im Adventskalender)
++#    - 30.11.–24.12. zusätzlich nachts (neue Tür im Adventskalender)
++#    - huckepack nach jedem Lauf von "Planungskalender" (dessen Zeitplan zuverlässig feuert)
+ #    - von Hand: GitHub → Actions → "Bauen und veröffentlichen" → "Run workflow"
+ #      (dort standardmäßig als Probelauf: zeigt nur an, was passieren würde)
+ #
+@@ -39,15 +40,20 @@
+     # GitHub rechnet in UTC: 04:17 UTC = 05:17 Uhr Winterzeit / 06:17 Uhr Sommerzeit.
+     # (Ungerade Minute, weil GitHub zur vollen Stunde oft stark verzögert.)
+     - cron: "17 4 * * *"
+-    # Adventskalender: neue Tür kurz nach Mitternacht. 23:07 UTC = 00:07 Uhr Bremer Zeit (Dezember = Winterzeit),
+-    # also am 30.11. für Tür 1 und vom 1. bis 23.12. für Tür 2–24. GitHub startet geplante Läufe teils
+-    # mit Verspätung (meist Minuten, selten bis ~1 h); spätestens der Lauf um 05:17 Uhr holt es nach.
+-    # hochladen.py lädt dabei nur geänderte Dateien hoch (praktisch nur /adventskalender/, Sitemap, llms.txt).
++    # Adventskalender: neue Tür in der Nacht.
++    #   30.11. 23:07 UTC = 1.12. 00:07 Uhr Bremer Zeit (Tür 1)
++    #   1.–23.12. 02:07 UTC = 03:07 Uhr und 1.–24.12. 02:47 UTC = 03:47 Uhr (Netz)
++    # GitHub startet geplante Läufe nur nach bestem Bemühen: teils Stunden zu spät oder gar nicht.
++    # hochladen.py lädt nur geänderte Dateien hoch – zusätzliche Läufe kosten nichts.
+     - cron: "7 23 30 11 *"
+     - cron: "7 2 1-23 12 *"
+-    # Netz, weil GitHub geplante Läufe teils um Stunden verspätet oder ganz auslässt (so am 1.12.2026):
+-    # im Advent zusätzlich 04:47 UTC = 05:47 Uhr. Kostet nichts – hochladen.py lädt nur Geändertes hoch.
+     - cron: "47 2 1-24 12 *"
++  # Sicherheitsnetz: nach jedem Lauf des Planungskalenders (04:23 und 15:23 UTC) ebenfalls bauen
++  # und veröffentlichen. Dessen Zeitplan feuert zuverlässig; fällt hier ein geplanter Lauf aus,
++  # holt dieser Lauf ihn gegen 05:30 Uhr nach. Läuft auch, wenn der Planer selbst scheitert.
++  workflow_run:
++    workflows: ["Planungskalender"]
++    types: [completed]
+   workflow_dispatch:
+     inputs:
+       dry_run:
+@@ -83,7 +89,7 @@
+       # "true", wenn der SFTP-Zugang bei STRATO nur den Ordner von www.calavera.club sieht –
+       # dann ist SFTP_REMOTE_DIR "/" erlaubt (siehe README)
+       SFTP_USER_IS_WEBROOT: ${{ vars.SFTP_USER_IS_WEBROOT }}
+-      # Probelauf nur bei manuellem Start mit Häkchen; Push und Zeitplan veröffentlichen immer.
++      # Probelauf nur bei manuellem Start mit Häkchen; Push, Zeitplan und Planer-Huckepack veröffentlichen immer.
+       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+ 
+     steps:
