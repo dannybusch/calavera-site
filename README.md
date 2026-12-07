@@ -537,10 +537,29 @@ Zusätzlich bekommen alle Links auf `kalender.ics` und `termin.ics` einen Finger
 Der Workflow läuft:
 
 - bei jedem **Push auf `main`**,
-- **täglich** um 04:17 UTC (05:17 Uhr Winterzeit / 06:17 Uhr Sommerzeit), damit Vergangenes ins Archiv wandert,
-- vom **30.11. bis 23.12. zusätzlich um 23:07 UTC** (00:07 Uhr), damit die neue Tür im Adventskalender aufgeht,
+- **jede Nacht um 00:07 Uhr**, gestartet vom **Nachtwecker** (`.github/workflows/nachtwecker.yml`, siehe unten),
+- zusätzlich nach GitHub-Zeitplan (täglich 04:17 UTC, im Advent 02:07/02:47 UTC) und nach jedem Lauf des
+  Planungskalenders – **nur als Reserve**: GitHub startet geplante Läufe oft Stunden zu spät oder gar nicht
+  (siehe [Entscheidung 0024](docs/entscheidungen/0024-nachtlauf-extern.md)),
 - **von Hand** unter Actions → „Bauen und veröffentlichen“ → „Run workflow“ – dort standardmäßig als
   **Probelauf**, der nur anzeigt, was hochgeladen und gelöscht würde.
+
+### Nachtwecker (pünktlicher Nachtlauf ohne fremden Dienst)
+
+Geplante GitHub-Läufe kommen oft Stunden zu spät – aber irgendwann am Tag kommen sie. Darauf baut der Nachtwecker:
+
+- Er ist dreimal täglich geplant (07:41, 12:41, 17:41 UTC). Egal wie verspätet einer davon ankommt: Er **wartet
+  bis 00:07 Uhr** (Bremer Zeit) und startet dann „Bauen und veröffentlichen“ per `workflow_dispatch` mit
+  `dry_run=false`. Solche Starts führt GitHub sofort aus.
+- Ein Job darf höchstens 6 Stunden laufen. Ist 00:07 Uhr weiter weg, wartet der Lauf 5 h 30 und übergibt an
+  einen neuen Lauf (startet sich selbst mit derselben Weckzeit).
+- Kommt ein Lauf erst zwischen 00:07 und 06:07 Uhr an, startet er den Deploy sofort.
+- Kein Token und kein Fremddienst nötig: der eingebaute `GITHUB_TOKEN` darf `workflow_dispatch` auslösen.
+  Das Warten kostet nichts (öffentliches Repo). Doppelte Deploys sind harmlos (`hochladen.py` lädt nur Geändertes).
+
+In Actions sieht man unter „Nachtwecker“ meist einen laufenden Lauf – das ist so gewollt. Die Zusammenfassung
+zeigt die Weckzeit bzw. „Deploy gestartet um …“. Von Hand starten (Run workflow, Feld leer lassen) setzt den
+Wecker sofort neu.
 
 Ist eine Event-Datei fehlerhaft, bricht der Build ab (`--strict`) und es wird **nichts** veröffentlicht.
 

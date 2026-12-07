@@ -7,7 +7,7 @@ genres: ["EBM", "Darkwave", "Gothic", "Industrial"]
 tags: ["Rauchfrei"]
 teaser: "Dunkelmusik im Keller: Darkwave, Gothic, EBM und Industrial mit DJ Warg."
 reihe: "dark"
-effekte: ["rauschnebel", "superdark"]
+effekte: ["rauschnebel"]
 ---
 
 Der Untergrund lebt« - die EBM-, Darkwave-, Gothic- & Industrial-Party im Calavera Bremen - mit DJ Warg.
@@ -17,4 +17,3 @@ DJ Warg legt schon seit 20 Jahren in der dunklen Szene auf und balanciert zwisch
 Regelmäßig lassen wir im Calavera »den Untergrund leben« - eine schwarze Reihe, die sich bei einer wachsenden Zahl an Stammgästen »von jung bis alt« großer Beliebtheit erfreut.
 
 Kommt gut durch die Nacht, was auch immer ihr sein mögt.
-

@@ -1,0 +1,130 @@
+diff --git a/.github/workflows/deploy.yml b/.github/workflows/deploy.yml
+index 9ec2e4f..f3ad957 100644
+--- a/.github/workflows/deploy.yml
++++ b/.github/workflows/deploy.yml
+@@ -5,7 +5,10 @@
+ #    - bei jedem Push auf den Branch "main"
+ #    - täglich nach Clubschluss (damit Vergangenes ins Archiv wandert)
+ #    - 30.11.–24.12. zusätzlich nachts (neue Tür im Adventskalender)
+-#    - huckepack nach jedem Lauf von "Planungskalender" (dessen Zeitplan zuverlässig feuert)
++#    - huckepack nach jedem Lauf von "Planungskalender"
++#    - jede Nacht um 00:07 Uhr, gestartet vom "Nachtwecker" (nachtwecker.yml, workflow_dispatch mit
++#      dry_run=false; siehe docs/entscheidungen/0024). Das ist der eigentliche Nachtlauf – GitHub startet
++#      geplante Läufe (schedule) oft Stunden zu spät oder gar nicht.
+ #    - von Hand: GitHub → Actions → "Bauen und veröffentlichen" → "Run workflow"
+ #      (dort standardmäßig als Probelauf: zeigt nur an, was passieren würde)
+ #
+@@ -37,7 +40,7 @@ on:
+       - "events/*.m4a"
+       - "events/*.wav"
+   schedule:
+-    # GitHub rechnet in UTC: 04:17 UTC = 05:17 Uhr Winterzeit / 06:17 Uhr Sommerzeit.
++    # Nur Reserve (siehe oben). GitHub rechnet in UTC: 04:17 UTC = 05:17 Uhr Winterzeit / 06:17 Uhr Sommerzeit.
+     # (Ungerade Minute, weil GitHub zur vollen Stunde oft stark verzögert.)
+     - cron: "17 4 * * *"
+     # Adventskalender: neue Tür in der Nacht.
+@@ -48,9 +51,8 @@ on:
+     - cron: "7 23 30 11 *"
+     - cron: "7 2 1-23 12 *"
+     - cron: "47 2 1-24 12 *"
+-  # Sicherheitsnetz: nach jedem Lauf des Planungskalenders (04:23 und 15:23 UTC) ebenfalls bauen
+-  # und veröffentlichen. Dessen Zeitplan feuert zuverlässig; fällt hier ein geplanter Lauf aus,
+-  # holt dieser Lauf ihn gegen 05:30 Uhr nach. Läuft auch, wenn der Planer selbst scheitert.
++  # Reserve: nach jedem Lauf des Planungskalenders ebenfalls bauen und veröffentlichen. Dessen Zeitplan
++  # ist genauso verspätet wie der hier (z. B. 14:28 statt 05:23 Uhr) – pünktlich ist nur der Nachtwecker.
+   workflow_run:
+     workflows: ["Planungskalender"]
+     types: [completed]
+diff --git a/.github/workflows/nachtwecker.yml b/.github/workflows/nachtwecker.yml
+new file mode 100644
+index 0000000..1759135
+--- /dev/null
++++ b/.github/workflows/nachtwecker.yml
+@@ -0,0 +1,87 @@
++# ------------------------------------------------------------------
++#  Nachtwecker – sorgt dafür, dass "Bauen und veröffentlichen" pünktlich um 00:07 Uhr (Bremer Zeit)
++#  läuft, ohne fremden Dienst und ohne eigenen Token.
++#
++#  Warum: GitHub startet geplante Läufe (schedule) oft Stunden zu spät oder gar nicht
++#  (siehe docs/entscheidungen/0024). Starts per workflow_dispatch führt GitHub dagegen sofort aus.
++#
++#  So geht's:
++#    - Irgendein geplanter Lauf dieses Weckers kommt im Lauf des Tages an – egal wie verspätet.
++#    - Er wartet bis 00:07 Uhr und startet dann deploy.yml per workflow_dispatch mit dry_run=false.
++#    - Ein Job darf höchstens 6 h laufen: Jeder Lauf wartet deshalb höchstens 5 h 30 und übergibt dann
++#      an einen neuen Lauf (startet sich selbst per workflow_dispatch mit derselben Weckzeit).
++#    - Kommt ein Lauf zwischen 00:07 und 06:07 Uhr an (Nacht verpasst), startet er den Deploy sofort.
++#  Der eingebaute GITHUB_TOKEN darf workflow_dispatch auslösen (Ausnahme von GitHubs Regel, dass
++#  GITHUB_TOKEN keine Workflows startet). Öffentliches Repo → Actions-Minuten kostenlos, auch fürs Warten.
++#  Doppelte Deploys sind harmlos: hochladen.py lädt nur Geändertes hoch.
++# ------------------------------------------------------------------
++
++name: Nachtwecker
++
++on:
++  schedule:
++    # Mehrere Anläufe über den Tag verteilt (UTC); es reicht, wenn einer davon vor Mitternacht ankommt.
++    - cron: "41 7 * * *"
++    - cron: "41 12 * * *"
++    - cron: "41 17 * * *"
++  workflow_dispatch:
++    inputs:
++      ziel:
++        description: "Nur intern (Übergabe zwischen Läufen): Weckzeit in Unix-Sekunden – leer lassen"
++        required: false
++        default: ""
++
++# Immer nur ein Wecker gleichzeitig. Weitere warten (pending) und starten danach;
++# kommen sie nach 00:07 Uhr dran, lösen sie höchstens einen zweiten, harmlosen Deploy aus.
++concurrency:
++  group: nachtwecker
++  cancel-in-progress: false
++
++permissions:
++  actions: write     # workflow_dispatch für deploy.yml und für die Übergabe an sich selbst
++  contents: read
++
++jobs:
++  wecken:
++    runs-on: ubuntu-24.04
++    timeout-minutes: 345
++    env:
++      GH_TOKEN: ${{ github.token }}
++      GH_REPO: ${{ github.repository }}
++      ZIEL_EINGABE: ${{ inputs.ziel }}
++    steps:
++      - name: Bis 00:07 Uhr warten, dann veröffentlichen
++        run: |
++          set -euo pipefail
++          jetzt=$(date +%s)
++          if [ -n "${ZIEL_EINGABE:-}" ]; then
++            ziel=$ZIEL_EINGABE                                       # Übergabe vom vorigen Lauf
++          else
++            heute=$(TZ=Europe/Berlin date -d "today 00:07" +%s)    # heute 00:07 Uhr Bremer Zeit
++            if [ "$jetzt" -lt "$heute" ]; then
++              ziel=$heute                                           # 00:00–00:07: gleich ist es so weit
++            elif [ $(( jetzt - heute )) -lt 21600 ]; then
++              ziel=$jetzt                                           # 00:07–06:07: Nacht verpasst → sofort
++            else
++              morgen=$(TZ=Europe/Berlin date -d "@$(( jetzt + 86400 ))" +%F)
++              ziel=$(TZ=Europe/Berlin date -d "$morgen 00:07" +%s)
++            fi
++          fi
++          echo "Weckzeit: $(TZ=Europe/Berlin date -d "@$ziel" '+%d.%m.%Y %H:%M %Z')"
++
++          rest=$(( ziel - $(date +%s) ))
++          max=$(( 330 * 60 ))
++          if [ "$rest" -gt "$max" ]; then
++            echo "Noch $(( rest / 60 )) min – warte $(( max / 60 )) min und übergebe dann an einen neuen Lauf."
++            sleep "$max"
++            gh workflow run nachtwecker.yml --ref main -f ziel="$ziel"
++            echo "Übergabe an neuen Lauf (Weckzeit $(TZ=Europe/Berlin date -d "@$ziel" '+%d.%m. %H:%M'))" >> "$GITHUB_STEP_SUMMARY"
++            exit 0
++          fi
++          if [ "$rest" -gt 0 ]; then
++            echo "Warte $(( rest / 60 )) min."
++            sleep "$rest"
++          fi
++
++          gh workflow run deploy.yml --ref main -f dry_run=false
++          echo "Deploy gestartet um $(TZ=Europe/Berlin date '+%d.%m.%Y %H:%M') Uhr" | tee -a "$GITHUB_STEP_SUMMARY"
