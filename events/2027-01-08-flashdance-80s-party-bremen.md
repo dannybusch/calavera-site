@@ -1,7 +1,7 @@
 ---
 title: "Flashdance"
-start: "2026-01-08 22:00"
-end: "2026-01-09 03:30"
+start: "2027-01-08 22:00"
+end: "2027-01-09 03:30"
 djs: ["DJ Matze"]
 genres: ["80s", "Pop", "NDW", "Rock", "New Wave", "Synthpop"]
 teaser: "80s Pop & Rock & Wave - der Sound der 80er Jahre ist zurück im Club"
