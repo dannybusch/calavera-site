@@ -12,4 +12,6 @@ visual_alt: "Flashdance - Einladungsflyer mit glitzernder Discokugel"
 
 Irgendwie bezeichnend, dass die erste Calavera-Party im neuen Jahr eine 80s-Party sein wird. Aber zurecht - der Sound dieses Jahrzehnts ist bei Jung und Alt angesagt und bringt die Tanzfläche zum Schweben! 
 
-Freut euch auf eine glitzernde Tanznacht mit Pop, Rock, New Wave und NDW - präsentiert von DJ Matze.
+Freut euch auf eine glitzernde Tanznacht mit Pop, Rock, New Wave und NDW - präsentiert von DJ Matze. 
+
+»Put on your red shoes«
