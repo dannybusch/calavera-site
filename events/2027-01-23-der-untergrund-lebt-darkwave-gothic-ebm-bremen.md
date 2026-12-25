@@ -10,7 +10,7 @@ reihe: "dark"
 effekte: ["rauschnebel"]
 ---
 
-Der Untergrund lebt« - die EBM-, Darkwave-, Gothic- & Industrial-Party im Calavera Bremen - mit DJ Warg.
+»Der Untergrund lebt« - die EBM-, Darkwave-, Gothic- & Industrial-Party im Calavera Bremen - mit DJ Warg.
 
 DJ Warg legt schon seit 20 Jahren in der dunklen Szene auf und balanciert zwischen unterschiedlichen Klangfarben und Ausdrucksformen.
 
