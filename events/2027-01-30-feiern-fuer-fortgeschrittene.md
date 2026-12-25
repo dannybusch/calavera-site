@@ -1,7 +1,7 @@
 ---
 title: "Feiern für Fortgeschrittene"
 teaser: "Die allseits beliebte Party im Viertel: tanzbare Musik aus vielen Generationen - gemeinsam feiern und Musik (wieder)entdecken!"
-start: "2026-01-30 22:00"
+start: "2027-01-30 22:00"
 djs: ["DJ Kijote"]
 genres: ["Pop", "Rock", "Wave", "Electro", "Indie", "Hip Hop", "Querbeet"]
 tags: ["Ab 18"]
