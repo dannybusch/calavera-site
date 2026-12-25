@@ -1,5 +1,5 @@
 ---
-title: "Feiern für Fortgeschrittene"
+title: "INDIE ARMY NOW!"
 teaser: "INDIE PUR! Die wilde Tanznacht mit den besten Titeln ais Indie-Pop & -Rock."
 start: "2027-01-22 22:00"
 djs: ["DJ Alexis On Fire"]
