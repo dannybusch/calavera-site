@@ -1,7 +1,6 @@
 ---
 title: "Der Untergrund lebt"
 start: "2027-01-23 22:00"
-end: "2027-01-24 04:00"
 djs: ["DJ Warg"]
 genres: ["EBM", "Darkwave", "Gothic", "Industrial"]
 tags: ["Rauchfrei"]
